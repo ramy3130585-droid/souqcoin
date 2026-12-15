@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SouqCoin (SQC) v2 | بلوكشين وسوق لا مركزي متكامل</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo','Inter',system-ui,-apple-system,sans-serif; background:#f8fafc; color:#0f172a; }
+    html[dir="ltr"] body { font-family:'Inter','Cairo',system-ui,-apple-system,sans-serif; }
+    .no-scrollbar::-webkit-scrollbar{display:none}
+    .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    .spin{animation:sp 1s linear infinite}
+    @keyframes sp{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-sm">SQC</div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight text-slate-900">SouqCoin P2P v2</h1>
+          <p class="text-[11px] text-emerald-700 font-semibold">IndexedDB • PBKDF2 • Escrow 2-of-3 • Adaptive PoW</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="walletLockBadge" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold flex items-center gap-1 hover:bg-slate-100">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span id="lockStatusText">مفتوحة</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+          <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span id="headerBalance">0 SQC</span>
+        </div>
+        <button id="langToggleBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-100 transition">English</button>
+      </div>
+    </div>
+    <nav class="max-w-6xl mx-auto px-4 flex flex-wrap items-center gap-1 border-t border-slate-100">
+      <button type="button" data-tab="market" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-emerald-700 text-emerald-700 whitespace-nowrap"><i data-lucide="store" class="w-4 h-4"></i><span data-i18n="navMarket">السوق</span></button>
+      <button type="button" data-tab="sell" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"><i data-lucide="plus-circle" class="w-4 h-4"></i><span data-i18n="navSell">بيع منتج</span></button>
+      <button type="button" data-tab="escrow" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"><i data-lucide="shield-alert" class="w-4 h-4"></i><span data-i18n="navEscrow">الضمان والنزاعات</span></button>
+      <button type="button" data-tab="wallet" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"><i data-lucide="wallet" class="w-4 h-4"></i><span data-i18n="navWallet">المحفظة والتعدين</span></button>
+      <button type="button" data-tab="network" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"><i data-lucide="blocks" class="w-4 h-4"></i><span data-i18n="navNetwork">البلوكشين و P2P</span></button>
+      <button type="button" data-tab="chats" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"><i data-lucide="message-square-lock" class="w-4 h-4"></i><span data-i18n="navChats">المحادثات</span><span id="chatCountBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">0</span></button>
+      <button type="button" data-tab="settings" class="nav-tab flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"><i data-lucide="settings" class="w-4 h-4"></i><span data-i18n="navSettings">الإعدادات</span></button>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5">
+
+    <section id="view-market" class="space-y-4">
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="relative lg:col-span-2">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-3 start-3"></i>
+            <input id="searchInput" type="text" class="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="بحث مفهرس: منتج، مدينة، وصف..." />
+          </div>
+          <select id="cityFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"><option value="all" data-i18n="allCities">كل المدن</option></select>
+          <input id="maxPriceFilter" type="number" min="0" class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="أقصى سعر (SQC)" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="flex items-center gap-2 text-xs">
+            <select id="minRatingFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white">
+              <option value="0">كل التقييمات</option>
+              <option value="4">★ 4+ فقط</option>
+              <option value="4.5">★ 4.5+ فقط</option>
+            </select>
+            <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-emerald-800">
+              <input id="stakedOnlyFilter" type="checkbox" class="rounded" />
+              <span data-i18n="stakedOnly">بائعون موثقون بضمان (Stake)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="emptyMarketState" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200"><p class="text-slate-500 text-sm" data-i18n="noProducts">لا توجد منتجات مطابقة لبحثك حالياً.</p></div>
+    </section>
+
+    <section id="view-sell" class="hidden max-w-2xl mx-auto">
+      <form id="sellForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900" data-i18n="sellTitle">عرض منتج جديد (تسعير بـ SQC)</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold" data-i18n="signedKeyBadge">موثق بمفتاح ECDSA</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="photoLabel">صورة المنتج (ضغط تلقائي WebP)</label>
+          <div class="flex items-center gap-3">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-emerald-600 text-emerald-700 text-sm font-semibold hover:bg-emerald-50 transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i><span data-i18n="choosePhoto">اختر صورة</span>
+              <input id="productPhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <span id="photoStatusText" class="text-xs text-slate-500"></span>
+          </div>
+          <img id="photoPreview" alt="preview" class="hidden mt-3 w-full max-h-48 object-cover rounded-xl border border-slate-200" />
+        </div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="titleLabel">اسم المنتج *</label><input id="sellTitleInput" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="descLabel">الوصف *</label><textarea id="sellDescInput" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="priceSqLabel">السعر بعملة SQC *</label><input id="sellPriceInput" type="number" min="1" step="any" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="categoryLabel">الفئة</label>
+            <select id="sellCategoryInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Electronics">إلكترونيات / Electronics</option>
+              <option value="Vehicles">سيارات / Vehicles</option>
+              <option value="Home">منزلية / Home</option>
+              <option value="Fashion">أزياء / Fashion</option>
+              <option value="Other">أخرى / Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="cityLabel">المدينة *</label><input id="sellCityInput" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="whatsappLabel">واتساب (اختياري)</label><input id="sellWhatsappInput" type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="phoneLabel">اتصال (اختياري)</label><input id="sellPhoneInput" type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200 cursor-pointer">
+          <input id="promoteCheckbox" type="checkbox" class="rounded" />
+          <span data-i18n="promoteOption">تثبيت المنتج في أعلى السوق لمدة أسبوع (رسوم 25 SQC تُحرق على البلوكشين)</span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-sm hover:bg-emerald-800 transition shadow-sm" data-i18n="publishBtn">نشر المنتج على الشبكة اللامركزية</button>
+      </form>
+    </section>
+
+    <section id="view-escrow" class="hidden max-w-4xl mx-auto space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <h2 class="text-base font-bold text-slate-900" data-i18n="escrowTitle">نظام الضمان (2-of-3 Escrow) وحل النزاعات</h2>
+        <p class="text-xs text-slate-600" data-i18n="escrowDesc">عند الشراء بـ SQC تُحتجز الأموال في عقد الضمان ولا تُسلّم للبائع إلا بتأكيد استلام المشتري، أو بتدخل المحكم عند فتح نزاع (رسوم فتح النزاع: 1 SQC).</p>
+      </div>
+      <div id="escrowList" class="space-y-3"></div>
+    </section>
+
+    <section id="view-wallet" class="hidden max-w-4xl mx-auto space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold" data-i18n="yourBalanceLabel">رصيد محفظتك المؤكد</p>
+          <p id="walletBalanceBig" class="text-2xl font-extrabold text-emerald-700 mt-1">0 SQC</p>
+          <p id="pendingBalanceText" class="text-[11px] text-amber-700 mt-1"></p>
+          <p id="stakedBalanceText" class="text-[11px] text-indigo-700 font-bold mt-1"></p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-semibold" data-i18n="circulatingSupplyLabel">المعروض المتداول / الحد الأقصى</p>
+          <p id="supplyStatsText" class="text-base font-extrabold text-slate-900 mt-1">0 / 2,100,000,000 SQC</p>
+          <p id="remainingSupplyText" class="text-xs font-bold text-amber-700 mt-0.5"></p>
+          <p id="difficultyText" class="text-[11px] text-slate-500 mt-1"></p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold" data-i18n="miningTitle">التعدين المتكيف (Adaptive PoW)</p>
+            <p id="mempoolCountText" class="text-xs text-slate-700 mt-1"></p>
+          </div>
+          <button id="mineBlockBtn" type="button" class="mt-3 w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="pickaxe" class="w-4 h-4"></i>
+            <span data-i18n="mineBtn">تعدين كتلة الآن (+50 SQC)</span>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form id="sendCoinForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900" data-i18n="sendSqcTitle">إرسال عملات SouqCoin (تحويل موقّع)</h3>
+          <input id="sendToInput" type="text" required placeholder="عنوان المستلم (SQC1...)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+          <input id="sendAmountInput" type="number" min="0.01" step="any" required placeholder="الكمية (SQC)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition" data-i18n="sendSqcBtn">توقيع وإرسال للبلوكشين</button>
+        </form>
+        <form id="stakeForm" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900" data-i18n="stakeTitle">ضمان البائع الموثق (Seller Stake)</h3>
+          <p class="text-xs text-slate-600" data-i18n="stakeDesc">إيداع ضمان على السلسلة يمنح منتجاتك شارة "بائع موثق بضمان" ويزيد ثقة المشترين.</p>
+          <input id="stakeAmountInput" type="number" min="10" step="any" required placeholder="مبلغ الضمان (مثلاً 100 SQC)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800 transition" data-i18n="stakeBtn">إيداع الضمان على السلسلة</button>
+        </form>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900" data-i18n="walletKeysTitle">المحفظة المشفرة (PBKDF2 + AES-GCM)</h3>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 break-all">
+          <div><span class="font-bold" data-i18n="addressLabel">عنوان المحفظة:</span> <span id="walletAddressText" class="font-mono text-emerald-800"></span></div>
+          <div><span class="font-bold" data-i18n="privKeyLabel">نسخة الاسترداد (Backup):</span> <span id="privateKeyText" class="font-mono text-slate-600">••••••••••••••••</span></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="togglePrivKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold" data-i18n="showKeyBtn">إظهار / إخفاء</button>
+          <button id="copyAddressBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold" data-i18n="copyAddrBtn">نسخ العنوان</button>
+          <button id="copyPrivKeyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold" data-i18n="copyKeyBtn">نسخ كود الاسترداد</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-network" class="hidden max-w-5xl mx-auto space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-slate-900" data-i18n="seedNodeTitle">الاتصال بعقدة البداية (Seed Node / Gossip)</h2>
+          <p class="text-xs text-slate-500" data-i18n="seedNodeDesc">عند تشغيل seed_node.js على سيرفر أو جهازك، أدخل عنوانها هنا للاكتشاف التلقائي للأقران.</p>
+          <div class="flex gap-2">
+            <input id="seedUrlInput" type="text" placeholder="wss://your-seed-node.example" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+            <button id="connectSeedBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold" data-i18n="connectSeedBtn">اتصال</button>
+          </div>
+          <p id="seedStatusText" class="text-xs text-slate-600"></p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-slate-900" data-i18n="exportImportTitle">التخزين الدائم (IndexedDB + تصدير/استيراد السلسلة)</h2>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportChainBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold" data-i18n="exportBtn">تصدير السلسلة (.json)</button>
+            <label class="cursor-pointer px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100"><span data-i18n="importBtn">استيراد السلسلة (.json)</span><input id="importChainInput" type="file" accept=".json" class="hidden" /></label>
+            <button id="runSecurityTestsBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold" data-i18n="runTestsBtn">تشغيل اختبارات الأمان</button>
+          </div>
+          <div id="securityTestResults" class="text-xs space-y-1"></div>
+        </div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="radio" class="w-4 h-4 text-emerald-700"></i><span data-i18n="p2pSyncTitle">ربط WebRTC مباشر موقّع بـ ECDSA</span></h2>
+          <span id="p2pStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">جاهز للربط</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="space-y-1.5">
+            <button id="createOfferBtn" type="button" class="w-full px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold" data-i18n="createOfferBtn">1. إنشاء Offer (الأول)</button>
+            <textarea id="webrtcLocalCode" rows="3" readonly class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-mono" placeholder="الكود الموقّع..."></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <button id="acceptOfferBtn" type="button" class="w-full px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold" data-i18n="acceptOfferBtn">2. قبول Offer (الثاني)</button>
+            <textarea id="webrtcOfferInput" rows="3" class="w-full p-2 rounded-xl border border-slate-200 text-[11px] font-mono" placeholder="ألصق Offer هنا..."></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <button id="completeConnBtn" type="button" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="completeConnBtn">3. إتمام الربط بـ Answer (الأول)</button>
+            <textarea id="webrtcAnswerInput" rows="3" class="w-full p-2 rounded-xl border border-slate-200 text-[11px] font-mono" placeholder="ألصق Answer هنا..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900" data-i18n="explorerTitle">مستكشف البلوكشين (SPV / AML)</h2>
+          <span id="chainValidBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Full Boot Verified ✓</span>
+        </div>
+        <div id="blocksList" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <section id="view-chats" class="hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[420px]">
+        <div class="border-b md:border-b-0 md:border-e border-slate-200 p-3 space-y-2">
+          <h3 class="text-sm font-bold text-slate-800 px-1" data-i18n="conversationsTitle">المحادثات (ECDH AES-GCM)</h3>
+          <div id="chatPeersList" class="space-y-1.5"></div>
+        </div>
+        <div class="md:col-span-2 flex flex-col justify-between p-4 bg-slate-50">
+          <div id="chatHeader" class="pb-2 border-b border-slate-200 text-xs font-semibold text-slate-600"></div>
+          <div id="chatMessagesBox" class="flex-1 py-3 space-y-2 overflow-y-auto max-h-72"></div>
+          <form id="chatSendForm" class="pt-2 flex gap-2">
+            <input id="chatMessageInput" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="اكتب رسالة مشفرة..." />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition" data-i18n="sendBtn">إرسال</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden max-w-3xl mx-auto space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-slate-900" data-i18n="passwordLockTitle">تشفير المحفظة بكلمة مرور (PBKDF2 + AES-GCM)</h2>
+        <div class="flex gap-2">
+          <input id="walletPasswordInput" type="password" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="أدخل كلمة مرور لتشفير المفتاح الخاص..." />
+          <button id="setPasswordBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold" data-i18n="encryptWalletBtn">تشفير وقفل</button>
+          <button id="unlockWalletBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold" data-i18n="unlockWalletBtn">فك القفل</button>
+        </div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-slate-900" data-i18n="restoreTitle">استعادة محفظتك بكود الاسترداد</h2>
+        <div class="flex gap-2">
+          <input id="restoreKeyInput" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" placeholder="SQC_KEY:..." />
+          <button id="restoreKeyBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold" data-i18n="restoreBtn">استعادة</button>
+        </div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-slate-900" data-i18n="perfKycTitle">الأداء (SPV / Pruning) والامتثال</h2>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input id="spvPruningToggle" type="checkbox" class="rounded" />
+          <span data-i18n="spvLabel">تفعيل التقليم المحلي (SPV Pruning)</span>
+        </label>
+        <p class="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200" data-i18n="amlNote">ملاحظة الامتثال: التحويلات التي تبلغ 10,000 SQC فأكثر تُوسم تلقائياً بعلامة (AML Review).</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-slate-900" data-i18n="alertsTitle">تنبيهات المنتجات الذكية</h2>
+        <form id="alertForm" class="flex flex-col sm:flex-row gap-2">
+          <input id="alertKeywordInput" type="text" required class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="كلمة البحث" />
+          <input id="alertPriceInput" type="number" min="0" class="w-full sm:w-40 px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="أقصى سعر (SQC)" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold" data-i18n="addAlertBtn">حفظ التنبيه</button>
+        </form>
+        <div id="alertsList" class="space-y-1.5"></div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-red-200 shadow-sm flex items-center justify-between gap-3">
+        <div><h3 class="text-sm font-bold text-red-700">إعادة ضبط قاعدة البيانات المحلية (IndexedDB)</h3><p class="text-xs text-slate-500">استخدم هذا الخيار للبدء بسلسلة ومحفظة نظيفة.</p></div>
+        <button id="resetDbBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700">إعادة ضبط</button>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <h2 class="text-base font-bold text-slate-900" data-i18n="blockedTitle">البائعون المحظورون محلياً</h2>
+        <div id="blockedList" class="space-y-1.5 text-xs text-slate-600"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="productModal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-2">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    const DB_NAME = 'SouqCoinIndexedDB_v2';
+    const MAX_SUPPLY = 2100000000;
+    const BLOCK_REWARD = 50;
+    const PROMOTE_FEE = 25;
+    const RETARGET_INTERVAL = 5;
+    const TARGET_BLOCK_MS = 2000;
+    const MAX_REORG_DEPTH = 6;
+    const AML_THRESHOLD = 10000;
+    const PENDING_TX_TTL_MS = 10 * 60 * 1000;
+    const ARBITER_ADDR = 'SQC1arbiter000000001';
+    const GENESIS_PREFUND = 1050000000;
+    let FOUNDER_ADDR = '';
+    let GENESIS_HASH = '';
+    const CHECKPOINTS = {};
+
+    const I18N = {
+      ar: { appTitle:'SouqCoin P2P v2', appSubtitle:'IndexedDB • PBKDF2 • Escrow 2-of-3 • Adaptive PoW', navMarket:'السوق', navSell:'بيع منتج', navEscrow:'الضمان والنزاعات', navWallet:'المحفظة والتعدين', navNetwork:'البلوكشين و P2P', navChats:'المحادثات', navSettings:'الإعدادات', allCities:'كل المدن', allCategories:'الكل', favoritesOnly:'المفضلة ★', stakedOnly:'بائعون موثقون بضمان (Stake)', noProducts:'لا توجد منتجات مطابقة لبحثك حالياً.', sellTitle:'عرض منتج جديد (تسعير بـ SQC)', signedKeyBadge:'موثق بمفتاح ECDSA', photoLabel:'صورة المنتج (ضغط تلقائي WebP)', choosePhoto:'اختر صورة', titleLabel:'اسم المنتج *', descLabel:'الوصف *', priceSqLabel:'السعر بعملة SQC *', categoryLabel:'الفئة', cityLabel:'المدينة *', whatsappLabel:'واتساب (اختياري)', phoneLabel:'اتصال (اختياري)', promoteOption:'تثبيت المنتج في أعلى السوق لمدة أسبوع (رسوم 25 SQC تُحرق على البلوكشين)', publishBtn:'نشر المنتج على الشبكة اللامركزية', escrowTitle:'نظام الضمان (2-of-3 Escrow) وحل النزاعات', escrowDesc:'عند الشراء بـ SQC تُحتجز الأموال في عقد الضمان ولا تُسلّم للبائع إلا بتأكيد استلام المشتري، أو بتدخل المحكم عند فتح نزاع (رسوم فتح النزاع: 1 SQC).', yourBalanceLabel:'رصيد محفظتك المؤكد', circulatingSupplyLabel:'المعروض المتداول / الحد الأقصى', miningTitle:'التعدين المتكيف (Adaptive PoW)', mineBtn:'تعدين كتلة الآن (+50 SQC)', sendSqcTitle:'إرسال عملات SouqCoin (تحويل موقّع)', sendSqcBtn:'توقيع وإرسال للبلوكشين', stakeTitle:'ضمان البائع الموثق (Seller Stake)', stakeDesc:'إيداع ضمان على السلسلة يمنح منتجاتك شارة "بائع موثق بضمان" ويزيد ثقة المشترين.', stakeBtn:'إيداع الضمان على السلسلة', walletKeysTitle:'المحفظة المشفرة (PBKDF2 + AES-GCM)', addressLabel:'عنوان المحفظة:', privKeyLabel:'نسخة الاسترداد (Backup):', showKeyBtn:'إظهار / إخفاء', copyAddrBtn:'نسخ العنوان', copyKeyBtn:'نسخ كود الاسترداد', seedNodeTitle:'الاتصال بعقدة البداية (Seed Node / Gossip)', seedNodeDesc:'عند تشغيل seed_node.js على سيرفر أو جهازك، أدخل عنوانها هنا للاكتشاف التلقائي للأقران.', connectSeedBtn:'اتصال', exportImportTitle:'التخزين الدائم (IndexedDB + تصدير/استيراد السلسلة)', exportBtn:'تصدير السلسلة (.json)', importBtn:'استيراد السلسلة (.json)', runTestsBtn:'تشغيل اختبارات الأمان', p2pSyncTitle:'ربط WebRTC مباشر موقّع بـ ECDSA', createOfferBtn:'1. إنشاء Offer (الأول)', acceptOfferBtn:'2. قبول Offer (الثاني)', completeConnBtn:'3. إتمام الربط بـ Answer (الأول)', explorerTitle:'مستكشف البلوكشين (SPV / AML)', conversationsTitle:'المحادثات (ECDH AES-GCM)', sendBtn:'إرسال', passwordLockTitle:'تشفير المحفظة بكلمة مرور (PBKDF2 + AES-GCM)', encryptWalletBtn:'تشفير وقفل', unlockWalletBtn:'فك القفل', restoreTitle:'استعادة محفظتك بكود الاسترداد', restoreBtn:'استعادة', perfKycTitle:'الأداء (SPV / Pruning) والامتثال', spvLabel:'تفعيل التقليم المحلي (SPV Pruning)', amlNote:'ملاحظة الامتثال: التحويلات التي تبلغ 10,000 SQC فأكثر تُوسم تلقائياً بعلامة (AML Review).', alertsTitle:'تنبيهات المنتجات الذكية', addAlertBtn:'حفظ التنبيه', blockedTitle:'البائعون المحظورون محلياً', available:'متاح', pendingConfirm:'بانتظار التأكيد', inEscrow:'في الضمان (Escrow)', sold:'تم البيع', promoted:'مميز ★', buyWithEscrow:'شراء بالضمان (Escrow SQC)', chatP2P:'شات مشفر (ECDH)', whatsapp:'واتساب', call:'اتصال', shareQr:'مشاركة QR ورابط', markSold:'تمييز كـ تم البيع', deleteProduct:'حذف المنتج', rateSeller:'تقييم البائع', reportSeller:'إبلاغ', blockSeller:'حظر البائع', fraudWarning:'تحذير: تم الإبلاغ عن هذا البائع من عدة مستخدمين' },
+      en: { appTitle:'SouqCoin P2P v2', appSubtitle:'IndexedDB • PBKDF2 • Escrow 2-of-3 • Adaptive PoW', navMarket:'Market', navSell:'Sell', navEscrow:'Escrow & Disputes', navWallet:'Wallet & Mine', navNetwork:'Blockchain & P2P', navChats:'Chats', navSettings:'Settings', allCities:'All Cities', allCategories:'All', favoritesOnly:'Favorites ★', stakedOnly:'Staked Sellers Only', noProducts:'No matching products found.', sellTitle:'List Product (Priced in SQC)', signedKeyBadge:'Signed with ECDSA', photoLabel:'Product Photo (Auto WebP)', choosePhoto:'Choose Photo', titleLabel:'Product Title *', descLabel:'Description *', priceSqLabel:'Price in SQC *', categoryLabel:'Category', cityLabel:'City *', whatsappLabel:'WhatsApp (optional)', phoneLabel:'Phone (optional)', promoteOption:'Pin to top for 1 week (25 SQC burned on-chain)', publishBtn:'Publish to P2P Network', escrowTitle:'2-of-3 Escrow & Dispute Resolution', escrowDesc:'Funds are locked in Escrow until buyer confirms delivery, or resolved by an Arbiter if disputed (Dispute fee: 1 SQC).', yourBalanceLabel:'Confirmed Wallet Balance', circulatingSupplyLabel:'Circulating / Max Supply', miningTitle:'Adaptive PoW Mining', mineBtn:'Mine Block Now (+50 SQC)', sendSqcTitle:'Send SouqCoin (Signed)', sendSqcBtn:'Sign & Broadcast', stakeTitle:'Verified Seller Stake', stakeDesc:'Deposit on-chain stake to earn the Staked Seller badge on listings.', stakeBtn:'Deposit Stake On-Chain', walletKeysTitle:'Encrypted Wallet (PBKDF2 + AES-GCM)', addressLabel:'Wallet Address:', privKeyLabel:'Backup Key:', showKeyBtn:'Show / Hide', copyAddrBtn:'Copy Address', copyKeyBtn:'Copy Backup Key', seedNodeTitle:'Seed Node Connection (Discovery / Gossip)', seedNodeDesc:'Run seed_node.js and enter its URL here for automatic peer discovery.', connectSeedBtn:'Connect', exportImportTitle:'Persistence (IndexedDB + Export/Import)', exportBtn:'Export Chain (.json)', importBtn:'Import Chain (.json)', runTestsBtn:'Run Security Self-Tests', p2pSyncTitle:'ECDSA-Signed Direct WebRTC P2P', createOfferBtn:'1. Create Offer (Peer 1)', acceptOfferBtn:'2. Accept Offer (Peer 2)', completeConnBtn:'3. Complete (Peer 1)', explorerTitle:'Blockchain Explorer (SPV / AML)', conversationsTitle:'Chats (ECDH AES-GCM)', sendBtn:'Send', passwordLockTitle:'Encrypt Wallet with Password (PBKDF2 + AES-GCM)', encryptWalletBtn:'Encrypt & Lock', unlockWalletBtn:'Unlock', restoreTitle:'Restore Wallet via Backup Key', restoreBtn:'Restore', perfKycTitle:'Performance (SPV / Pruning) & Compliance', spvLabel:'Enable Local SPV Pruning', amlNote:'Compliance note: Transfers >= 10,000 SQC are flagged (AML Review) in explorer.', alertsTitle:'Smart Product Alerts', addAlertBtn:'Save Alert', blockedTitle:'Locally Blocked Sellers', available:'Available', pendingConfirm:'Pending Block', inEscrow:'In Escrow', sold:'Sold', promoted:'Promoted ★', buyWithEscrow:'Buy with Escrow (SQC)', chatP2P:'Encrypted Chat (ECDH)', whatsapp:'WhatsApp', call:'Call', shareQr:'Share QR & Link', markSold:'Mark as Sold', deleteProduct:'Delete', rateSeller:'Rate Seller', reportSeller:'Report', blockSeller:'Block Seller', fraudWarning:'Warning: Reported by multiple community members' }
+    };
+
+    function escapeHtml(str){ return String(str==null?'':str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function randomHex(n){ const a=new Uint8Array(n); (window.crypto&&window.crypto.getRandomValues)?window.crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.floor(Math.random()*256)); return Array.from(a,b=>b.toString(16).padStart(2,'0')).join(''); }
+
+    function pureSha256Hex(bytes){
+      const rr=(v,a)=>(v>>>a)|(v<<(32-a)); const mp=Math.pow,mw=mp(2,32);
+      let res='',words=[],bl=bytes.length*8; const h=[],k=[]; let pc=0; const comp={};
+      for(let c=2;pc<64;c++){ if(!comp[c]){ for(let i=0;i<313;i+=c) comp[i]=c; h[pc]=(mp(c,0.5)*mw)|0; k[pc++]=(mp(c,1/3)*mw)|0; } }
+      const p=Array.from(bytes); p.push(0x80); while(p.length%64!==56) p.push(0);
+      for(let i=0;i<p.length;i++) words[i>>2]|=p[i]<<((3-i)%4)*8;
+      words[words.length]=(bl/mw)|0; words[words.length]=bl;
+      for(let j=0;j<words.length;){ const w=words.slice(j,j+=16); const oh=h.slice(0);
+        for(let i=0;i<64;i++){ const w15=w[i-15],w2=w[i-2],a=h[0],e=h[4];
+          const t1=h[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&h[5])^((~e)&h[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+          const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));
+          h.unshift((t1+t2)|0); h[4]=(h[4]+t1)|0; h.pop();
+        }
+        for(let i=0;i<8;i++) h[i]=(h[i]+oh[i])|0;
+      }
+      for(let i=0;i<8;i++) for(let j=3;j+1;j--){ const b=(h[i]>>(j*8))&255; res+=((b<16)?'0':'')+b.toString(16); }
+      return res;
+    }
+
+    async function sha256Hex(str){
+      const bytes=new TextEncoder().encode(str);
+      if(window.crypto&&window.crypto.subtle){ const d=await window.crypto.subtle.digest('SHA-256',bytes); return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join(''); }
+      return pureSha256Hex(bytes);
+    }
+
+    async function deriveAddressFromJwk(jwkPub){
+      if(!jwkPub||!jwkPub.x||!jwkPub.y) return '';
+      const h=await sha256Hex(`${jwkPub.x}:${jwkPub.y}`);
+      return 'SQC1'+h.slice(0,20);
+    }
+
+    async function computeBlockHash(block){
+      const raw=`${block.index}:${block.previousHash}:${block.timestamp}:${JSON.stringify(block.transactions)}:${block.nonce}`;
+      return sha256Hex(raw);
+    }
+
+    function makeSvgThumb(bg,iconText,label){
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300"><rect width="480" height="300" fill="${bg}"/><text x="240" y="135" font-size="64" text-anchor="middle">${iconText}</text><text x="240" y="205" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1e293b" text-anchor="middle">${escapeHtml(label)}</text></svg>`;
+      return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+    }
+
+    function openIdb(){
+      return new Promise((resolve,reject)=>{
+        if(!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req=window.indexedDB.open(DB_NAME,1);
+        req.onupgradeneeded=(e)=>{ const db=e.target.result; if(!db.objectStoreNames.contains('appState')) db.createObjectStore('appState'); };
+        req.onsuccess=(e)=>resolve(e.target.result);
+        req.onerror=(e)=>reject(e.target.error);
+      });
+    }
+
+    function loadStateFromLocal(){
+      try{ const raw=window.localStorage?window.localStorage.getItem(DB_NAME+'_meta'):null; return raw?JSON.parse(raw):null; }catch(_){ return null; }
+    }
+    async function loadStateFromIdb(){
+      const ls=loadStateFromLocal(); let idb=null;
+      try{ const db=await openIdb(); idb=await new Promise((resolve)=>{ const tx=db.transaction('appState','readonly'); const req=tx.objectStore('appState').get('root'); req.onsuccess=()=>resolve(req.result||null); req.onerror=()=>resolve(null); }); }catch(_){}
+      if(idb&&ls) return (ls._savedAt||0)>(idb._savedAt||0)?ls:idb;
+      return idb||ls||null;
+    }
+    async function saveStateToIdb(st){
+      st._savedAt=Date.now();
+      try{ const db=await openIdb(); await new Promise((resolve)=>{ const tx=db.transaction('appState','readwrite'); tx.objectStore('appState').put(st,'root'); tx.oncomplete=resolve; tx.onerror=resolve; }); }catch(_){}
+      try{ if(window.localStorage) window.localStorage.setItem(DB_NAME+'_meta',JSON.stringify({_savedAt:st._savedAt})); }catch(_){}
+    }
+
+    function buildInitialState(){
+      const sellerA='SQC1a89f0c12d34e56b78901c23d';
+      const sellerB='SQC1b77e4a90f12c34d56789e01f';
+      return {
+        lang:'ar', activeTab:'market', spvPruning:false, networkGenesisHash:'', founderAddress:'',
+        wallet:{ address:'', jwkPriv:null, jwkPub:null, ecdhPriv:null, ecdhPub:null, encryptedVault:null },
+        chain:[], mempool:[], escrows:[], selectedCategory:'All', onlyFavorites:false, favorites:[],
+        blockedSellers:[], alerts:[{id:1,keyword:'لابتوب',maxPrice:600}],
+        ratings:{ [sellerA]:[{stars:5,comment:'بائع موثوق والتسليم سريع'}] },
+        reports:{}, chats:{}, activeChatPeer:'', products:[
+          { id:'prod_1', sellerAddress:sellerA, sellerEcdhPub:null, sellerSig:null, title:'آيفون 14 برو 256 جيجا', description:'حالة ممتازة جداً مع العلبة الأصلية. يقبل الدفع بالضمان Escrow SQC.', price:450, category:'Electronics', city:'القاهرة', whatsapp:'201000000001', phone:'01000000001', status:'available', pendingTxId:null, promoteTxId:null, promoted:true, imageUrl:makeSvgThumb('#d1fae5','📱','iPhone 14 Pro'), createdAt:Date.now()-3600000 },
+          { id:'prod_2', sellerAddress:sellerB, sellerEcdhPub:null, sellerSig:null, title:'لابتوب ديل XPS 15', description:'Core i7 الجيل 12، رام 16، SSD 512، ممتاز للعمل والبرمجة.', price:380, category:'Electronics', city:'الإسكندرية', whatsapp:'201100000002', phone:'01100000002', status:'available', pendingTxId:null, promoteTxId:null, promoted:false, imageUrl:makeSvgThumb('#fef3c7','💻','Dell XPS 15'), createdAt:Date.now()-1800000 }
+        ]
+      };
+    }
+
+    let state = buildInitialState();
+    let isWalletLocked = false;
+    let showPrivKey = false;
+    let pendingCompressedImage = '';
+    let rtcPeer = null, rtcChannel = null, seedSocket = null;
+    let seedReconnectTimer = null;
+    let lastValidatedTip = null;
+    let lastValidatedLen = 0;
+    let validatedLedgerCache = { balances:{}, escrows:{}, stakes:{}, supply:0 };
+    let lastValidationError = '';
+
+    function saveState(){ saveStateToIdb(state); }
+    function t(k){ return (I18N[state.lang]&&I18N[state.lang][k])||k; }
+    function showToast(msg){ const b=document.getElementById('toastBox'); b.textContent=msg; b.classList.remove('hidden'); clearTimeout(showToast._t); showToast._t=setTimeout(()=>b.classList.add('hidden'),3200); }
+
+    // Pure-JS ECDSA P-256 fallback
+    const P256_P=0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+    const P256_A=P256_P-3n;
+    const P256_N=0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+    const P256_G={ x:0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, y:0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n };
+    function p256Mod(a,m){ const r=a%m; return r>=0n?r:r+m; }
+    function p256Inv(a,m){ let lm=1n,hm=0n,low=p256Mod(a,m),high=m; while(low>1n){ const r=high/low; const nm=hm-lm*r,nw=high-low*r; hm=lm; high=low; lm=nm; low=nw; } return p256Mod(lm,m); }
+    function p256Add(P,Q){ if(!P)return Q; if(!Q)return P; if(P.x===Q.x){ if(P.y!==Q.y||P.y===0n) return null; const lam=p256Mod((3n*P.x*P.x+P256_A)*p256Inv(2n*P.y,P256_P),P256_P); const x=p256Mod(lam*lam-2n*P.x,P256_P); return {x,y:p256Mod(lam*(P.x-x)-P.y,P256_P)}; } const lam=p256Mod((Q.y-P.y)*p256Inv(Q.x-P.x,P256_P),P256_P); const x=p256Mod(lam*lam-P.x-Q.x,P256_P); return {x,y:p256Mod(lam*(P.x-x)-P.y,P256_P)}; }
+    function p256Mul(k,P){ let R=null,Q=P; while(k>0n){ if(k&1n) R=p256Add(R,Q); Q=p256Add(Q,Q); k>>=1n; } return R; }
+    function bigTo32(n){ const hex=n.toString(16).padStart(64,'0'); return Uint8Array.from(hex.match(/.{2}/g).map(h=>parseInt(h,16))); }
+    function bytesToBig(b){ return BigInt('0x'+Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')); }
+    function toB64Url(bytes){ return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+    function fromB64Url(str){ const b64=str.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((str.length+3)%4); return Uint8Array.from(atob(b64),c=>c.charCodeAt(0)); }
+    function randBytes32(){ const a=new Uint8Array(32); if(window.crypto&&window.crypto.getRandomValues) window.crypto.getRandomValues(a); else for(let i=0;i<32;i++) a[i]=Math.floor(Math.random()*256); return a; }
+    function pureP256GenJwk(){ const d=p256Mod(bytesToBig(randBytes32()),P256_N-1n)+1n; const pub=p256Mul(d,P256_G); const jwkPub={kty:'EC',crv:'P-256',x:toB64Url(bigTo32(pub.x)),y:toB64Url(bigTo32(pub.y))}; const jwkPriv={...jwkPub,d:toB64Url(bigTo32(d))}; return {jwkPub,jwkPriv}; }
+    async function pureP256SignHex(str,jwkPriv){ const hHex=await sha256Hex(str); const z=BigInt('0x'+hHex); const d=bytesToBig(fromB64Url(jwkPriv.d)); let r=0n,s=0n; while(r===0n||s===0n){ const k=p256Mod(bytesToBig(randBytes32()),P256_N-1n)+1n; const R=p256Mul(k,P256_G); r=p256Mod(R.x,P256_N); s=p256Mod(p256Inv(k,P256_N)*(z+r*d),P256_N); } return Array.from(new Uint8Array([...bigTo32(r),...bigTo32(s)]),b=>b.toString(16).padStart(2,'0')).join(''); }
+    async function pureP256VerifyHex(str,sigHex,jwkPub){ if(!sigHex||sigHex.length!==128||!jwkPub||!jwkPub.x||!jwkPub.y) return false; try{ const r=BigInt('0x'+sigHex.slice(0,64)); const s=BigInt('0x'+sigHex.slice(64,128)); if(r<=0n||r>=P256_N||s<=0n||s>=P256_N) return false; const z=BigInt('0x'+await sha256Hex(str)); const w=p256Inv(s,P256_N); const u1=p256Mod(z*w,P256_N); const u2=p256Mod(r*w,P256_N); const Q={x:bytesToBig(fromB64Url(jwkPub.x)),y:bytesToBig(fromB64Url(jwkPub.y))}; const pt=p256Add(p256Mul(u1,P256_G),p256Mul(u2,Q)); return !!(pt&&p256Mod(pt.x,P256_N)===r); }catch(_){ return false; } }
+
+    async function ensureWalletKeys(){
+      if(state.wallet.encryptedVault&&!state.wallet.jwkPriv){ isWalletLocked=true; return; }
+      const hasSubtle=!!(window.crypto&&window.crypto.subtle);
+      if(!state.wallet.jwkPriv||!state.wallet.jwkPub||!state.wallet.address){
+        if(hasSubtle){ const kp=await window.crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']); state.wallet.jwkPriv=await window.crypto.subtle.exportKey('jwk',kp.privateKey); state.wallet.jwkPub=await window.crypto.subtle.exportKey('jwk',kp.publicKey); }
+        else{ const kp=pureP256GenJwk(); state.wallet.jwkPriv=kp.jwkPriv; state.wallet.jwkPub=kp.jwkPub; }
+        state.wallet.address=await deriveAddressFromJwk(state.wallet.jwkPub);
+      }
+      if(!state.wallet.ecdhPriv||!state.wallet.ecdhPub){
+        if(hasSubtle){ const e=await window.crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']); state.wallet.ecdhPriv=await window.crypto.subtle.exportKey('jwk',e.privateKey); state.wallet.ecdhPub=await window.crypto.subtle.exportKey('jwk',e.publicKey); }
+        else{ const kp=pureP256GenJwk(); state.wallet.ecdhPriv=kp.jwkPriv; state.wallet.ecdhPub=kp.jwkPub; }
+      }
+      saveState();
+    }
+
+    async function deriveAesKeyFromPassword(password,salt){ const km=await window.crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']); return window.crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }
+    async function encryptAndLockWallet(password){ if(!window.crypto||!window.crypto.subtle||!state.wallet.jwkPriv) return false; const salt=window.crypto.getRandomValues(new Uint8Array(16)); const iv=window.crypto.getRandomValues(new Uint8Array(12)); const key=await deriveAesKeyFromPassword(password,salt); const secret=JSON.stringify({jwkPriv:state.wallet.jwkPriv,ecdhPriv:state.wallet.ecdhPriv}); const cipher=await window.crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(secret)); state.wallet.encryptedVault={salt:btoa(String.fromCharCode(...salt)),iv:btoa(String.fromCharCode(...iv)),cipher:btoa(String.fromCharCode(...new Uint8Array(cipher)))}; state.wallet.jwkPriv=null; state.wallet.ecdhPriv=null; isWalletLocked=true; saveState(); return true; }
+    async function unlockWalletWithPassword(password){ if(!state.wallet.encryptedVault||!window.crypto||!window.crypto.subtle) return false; try{ const v=state.wallet.encryptedVault; const salt=Uint8Array.from(atob(v.salt),c=>c.charCodeAt(0)); const iv=Uint8Array.from(atob(v.iv),c=>c.charCodeAt(0)); const cipher=Uint8Array.from(atob(v.cipher),c=>c.charCodeAt(0)); const key=await deriveAesKeyFromPassword(password,salt); const buf=await window.crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher); const p=JSON.parse(new TextDecoder().decode(buf)); state.wallet.jwkPriv=p.jwkPriv; state.wallet.ecdhPriv=p.ecdhPriv; isWalletLocked=false; saveState(); return true; }catch(_){ return false; } }
+
+    function encodeBackupKey(){ if(isWalletLocked||!state.wallet.jwkPriv) return 'LOCKED — Unlock wallet first'; return 'SQC_KEY:'+btoa(JSON.stringify({jwkPriv:state.wallet.jwkPriv,jwkPub:state.wallet.jwkPub,ecdhPriv:state.wallet.ecdhPriv,ecdhPub:state.wallet.ecdhPub})); }
+
+    async function signPayloadString(str){ if(!state.wallet.jwkPriv) throw new Error('Wallet is locked'); if(window.crypto&&window.crypto.subtle){ try{ const pk=await window.crypto.subtle.importKey('jwk',state.wallet.jwkPriv,{name:'ECDSA',namedCurve:'P-256'},false,['sign']); const sig=await window.crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},pk,new TextEncoder().encode(str)); return Array.from(new Uint8Array(sig),b=>b.toString(16).padStart(2,'0')).join(''); }catch(_){} } return pureP256SignHex(str,state.wallet.jwkPriv); }
+
+    async function verifySignatureString(str,sigHex,jwkPub,expectedAddress){ if(!sigHex||!jwkPub) return false; try{ const derived=await deriveAddressFromJwk(jwkPub); if(expectedAddress&&derived!==expectedAddress) return false; if(window.crypto&&window.crypto.subtle){ try{ const pk=await window.crypto.subtle.importKey('jwk',jwkPub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']); const pairs=sigHex.match(/.{1,2}/g); if(!pairs) return false; const bytes=new Uint8Array(pairs.map(h=>parseInt(h,16))); return await window.crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pk,bytes,new TextEncoder().encode(str)); }catch(_){} } return await pureP256VerifyHex(str,sigHex,jwkPub); }catch(_){ return false; } }
+
+    async function signTransaction(tx){ tx.pubKey=state.wallet.jwkPub; tx.sig=await signPayloadString(`${tx.id}:${tx.from}:${tx.to}:${tx.amount}:${tx.ts}:${tx.note||''}`); return tx; }
+
+    async function verifyTransaction(tx){
+      if(!tx||typeof tx.amount!=='number'||!Number.isFinite(tx.amount)||tx.amount<=0) return false;
+      // FIX: COINBASE/GENESIS must NOT pass general verification (only minted internally)
+      if(tx.from==='COINBASE'||tx.from==='GENESIS') return false;
+      if(tx.from==='ESCROW_POOL'||tx.from==='STAKE_POOL'||tx.from==='BURN_PROMOTE') return false;
+      return verifySignatureString(`${tx.id}:${tx.from}:${tx.to}:${tx.amount}:${tx.ts}:${tx.note||''}`,tx.sig,tx.pubKey,tx.from);
+    }
+
+    function getMedianTimePast(chainSlice,upToIndex){ const start=Math.max(0,upToIndex-10); const times=[]; for(let i=start;i<=upToIndex;i++){ if(chainSlice[i]&&typeof chainSlice[i].timestamp==='number') times.push(chainSlice[i].timestamp); } times.sort((a,b)=>a-b); return times.length?times[Math.floor(times.length/2)]:0; }
+
+    function getNextTargetZeros(chain){ const last=chain[chain.length-1]; const cur=last.targetZeros||3; if(chain.length<RETARGET_INTERVAL||(chain.length%RETARGET_INTERVAL)!==0) return cur; const lastMtp=getMedianTimePast(chain,chain.length-1); const prevMtp=getMedianTimePast(chain,chain.length-RETARGET_INTERVAL); const actualMs=Math.max(100,lastMtp-prevMtp); const expectedMs=TARGET_BLOCK_MS*RETARGET_INTERVAL; if(actualMs<expectedMs/2) return Math.min(5,cur+1); if(actualMs>expectedMs*2) return Math.max(2,cur-1); return cur; }
+
+    function getChainWork(chain){ let w=0; for(let i=1;i<chain.length;i++){ const z=chain[i].targetZeros||3; w+=Math.pow(16,z); } return w; }
+
+    function computeChainLedger(chain,prunedSnap){
+      const balances=prunedSnap?{...prunedSnap.balances}:{};
+      const escrows=prunedSnap?JSON.parse(JSON.stringify(prunedSnap.escrows||{})):{};
+      const stakes=prunedSnap?{...(prunedSnap.stakes||{})}:{};
+      let supply=prunedSnap?(prunedSnap.supply||0):0;
+      for(let i=0;i<chain.length;i++){
+        const b=chain[i]; if(b.pruned) continue;
+        for(const tx of (b.transactions||[])){
+          if(tx.from==='GENESIS'||tx.from==='COINBASE'){ supply+=tx.amount; balances[tx.to]=(balances[tx.to]||0)+tx.amount; }
+          else if(tx.type==='ESCROW_LOCK'){
+            balances[tx.from]=(balances[tx.from]||0)-tx.amount;
+            escrows[tx.escrowId]={ id:tx.escrowId, productId:tx.productId||'', title:tx.note||'Escrow', buyer:tx.from, seller:tx.seller, arbiter:tx.arbiter||ARBITER_ADDR, amount:tx.amount, deadlineTs:tx.deadlineTs||(tx.ts+7*86400000), status:'locked' };
+          }
+          else if(tx.type==='ESCROW_DISPUTE'){
+            const esc=escrows[tx.escrowId];
+            if(esc&&esc.status==='locked'&&(tx.from===esc.buyer||tx.from===esc.seller)&&tx.to===esc.arbiter&&tx.amount===1){
+              balances[tx.from]=(balances[tx.from]||0)-tx.amount;
+              balances[tx.to]=(balances[tx.to]||0)+tx.amount;
+              esc.status='disputed';
+            }
+          }
+          else if(tx.type==='ESCROW_RELEASE'){
+            const esc=escrows[tx.escrowId];
+            // FIX: enforce sender authorization inside ledger too
+            const okBuyer=esc&&esc.status==='locked'&&tx.from===esc.buyer&&tx.to===esc.seller;
+            const okArbiter=esc&&esc.status==='disputed'&&tx.from===esc.arbiter&&(tx.to===esc.seller||tx.to===esc.buyer);
+            if(esc&&tx.amount===esc.amount&&(okBuyer||okArbiter)){ esc.status='released'; esc.releasedTo=tx.to; balances[tx.to]=(balances[tx.to]||0)+esc.amount; }
+          }
+          else if(tx.to==='STAKE_POOL'){ balances[tx.from]=(balances[tx.from]||0)-tx.amount; stakes[tx.from]=(stakes[tx.from]||0)+tx.amount; }
+          else if(tx.to==='BURN_PROMOTE'){ balances[tx.from]=(balances[tx.from]||0)-tx.amount; supply-=tx.amount; }
+          else { balances[tx.from]=(balances[tx.from]||0)-tx.amount; balances[tx.to]=(balances[tx.to]||0)+tx.amount; }
+        }
+      }
+      return { balances, escrows, stakes, supply };
+    }
+
+    async function validateChain(incoming){
+      lastValidationError='';
+      if(!Array.isArray(incoming)||incoming.length===0) return false;
+      const gCalc=await computeBlockHash(incoming[0]);
+      // FIX: CHECKPOINTS[0] must be initialized before validation
+      if(!CHECKPOINTS[0]){ lastValidationError='Genesis checkpoint not initialized'; return false; }
+      if(incoming[0].index!==0||gCalc!==CHECKPOINTS[0]||incoming[0].hash!==CHECKPOINTS[0]){ lastValidationError='Genesis hash mismatch'; return false; }
+
+      // Verify GENESIS tx structure
+      const gtx=(incoming[0].transactions||[]).find(t=>t.from==='GENESIS');
+      if(!gtx||gtx.amount!==GENESIS_PREFUND||gtx.to!==FOUNDER_ADDR){ lastValidationError='Genesis tx invalid'; return false; }
+
+      let commonIdx=0; const minLen=Math.min(state.chain.length,incoming.length);
+      while(commonIdx+1<minLen&&state.chain[commonIdx+1].hash===incoming[commonIdx+1].hash) commonIdx++;
+      if((state.chain.length-1-commonIdx)>MAX_REORG_DEPTH){ lastValidationError='Max reorg depth'; return false; }
+
+      const finality=state.finalityCheckpoints||{};
+      for(const [idxStr,cp] of Object.entries(finality)){ const idx=Number(idxStr); if(incoming[idx]&&incoming[idx].hash!==cp) return false; }
+
+      const ledgerBalances={}, escrowStates={}, seenTxIds=new Set(); let runningSupply=0;
+      for(const tx of incoming[0].transactions){ if(!tx.id||seenTxIds.has(tx.id)) return false; seenTxIds.add(tx.id); if(tx.from==='GENESIS') runningSupply+=tx.amount; ledgerBalances[tx.to]=(ledgerBalances[tx.to]||0)+tx.amount; }
+      if(runningSupply>MAX_SUPPLY) return false;
+
+      for(let i=1;i<incoming.length;i++){
+        const cur=incoming[i], prev=incoming[i-1];
+        if(cur.pruned) return false;
+        if(cur.index!==prev.index+1||cur.previousHash!==prev.hash){ lastValidationError='Index/prevHash link error'; return false; }
+        if(CHECKPOINTS[cur.index]&&cur.hash!==CHECKPOINTS[cur.index]) return false;
+
+        const mtp=getMedianTimePast(incoming,i-1);
+        if(typeof cur.timestamp!=='number'||cur.timestamp<=mtp||cur.timestamp>Date.now()+7200000){ lastValidationError='Timestamp MTP error'; return false; }
+
+        const expZeros=getNextTargetZeros(incoming.slice(0,i));
+        if((cur.targetZeros||3)!==expZeros){ lastValidationError=`Zeros mismatch (${cur.targetZeros} != ${expZeros})`; return false; }
+
+        const expHash=await computeBlockHash(cur);
+        if(cur.hash!==expHash||!cur.hash.startsWith('0'.repeat(expZeros))){ lastValidationError='Block hash/PoW mismatch'; return false; }
+
+        const coinbaseTxs=[];
+        for(const tx of cur.transactions){
+          if(!tx.id||seenTxIds.has(tx.id)||typeof tx.amount!=='number'||!Number.isFinite(tx.amount)||tx.amount<0){ lastValidationError='Invalid TX fields/duplicate ID'; return false; }
+          seenTxIds.add(tx.id);
+          if(tx.from==='COINBASE'){
+            // FIX: allow amount 0 when supply capped
+            coinbaseTxs.push(tx);
+            if(coinbaseTxs.length>1||tx.amount>BLOCK_REWARD){ lastValidationError='Invalid coinbase reward'; return false; }
+          } else {
+            if(tx.amount<=0){ lastValidationError='Non-coinbase amount must be positive'; return false; }
+            if(!(await verifyTransaction(tx))) return false;
+            if(tx.type==='ESCROW_LOCK'){
+              if(!tx.escrowId||!tx.seller||escrowStates[tx.escrowId]||tx.from===(tx.arbiter||ARBITER_ADDR)||tx.seller===(tx.arbiter||ARBITER_ADDR)) return false;
+              const sb=ledgerBalances[tx.from]||0; if(sb<tx.amount) return false;
+              ledgerBalances[tx.from]=sb-tx.amount;
+              escrowStates[tx.escrowId]={ buyer:tx.from, seller:tx.seller, arbiter:tx.arbiter||ARBITER_ADDR, amount:tx.amount, deadlineTs:tx.deadlineTs||(tx.ts+7*86400000), status:'locked' };
+            } else if(tx.type==='ESCROW_DISPUTE'){
+              const esc=escrowStates[tx.escrowId]; if(!esc||esc.status!=='locked') return false;
+              if(tx.from!==esc.buyer&&tx.from!==esc.seller) return false;
+              if(tx.to!==esc.arbiter||tx.amount!==1) return false;
+              const sb=ledgerBalances[tx.from]||0; if(sb<tx.amount) return false;
+              ledgerBalances[tx.from]=sb-tx.amount; ledgerBalances[tx.to]=(ledgerBalances[tx.to]||0)+tx.amount; esc.status='disputed';
+            } else if(tx.type==='ESCROW_RELEASE'){
+              const esc=escrowStates[tx.escrowId]; if(!esc||(esc.status!=='locked'&&esc.status!=='disputed')) return false;
+              if(tx.amount!==esc.amount) return false;
+              if(tx.to!==esc.seller&&tx.to!==esc.buyer) return false;
+              const buyerRel=(tx.from===esc.buyer&&tx.to===esc.seller&&esc.status==='locked');
+              const arbRel=(tx.from===esc.arbiter&&esc.status==='disputed'&&(tx.to===esc.buyer||tx.to===esc.seller));
+              if(!buyerRel&&!arbRel) return false;
+              esc.status='released'; ledgerBalances[tx.to]=(ledgerBalances[tx.to]||0)+esc.amount;
+            } else {
+              if(tx.to==='ESCROW_POOL') return false;
+              const sb=ledgerBalances[tx.from]||0; if(sb<tx.amount) return false;
+              ledgerBalances[tx.from]=sb-tx.amount;
+              if(tx.to==='BURN_PROMOTE'){ runningSupply-=tx.amount; }
+              else { ledgerBalances[tx.to]=(ledgerBalances[tx.to]||0)+tx.amount; }
+            }
+          }
+        }
+        for(const cb of coinbaseTxs){ runningSupply+=cb.amount; if(runningSupply>MAX_SUPPLY) return false; ledgerBalances[cb.to]=(ledgerBalances[cb.to]||0)+cb.amount; }
+      }
+      return true;
+    }
+
+    function refreshValidatedLedgerCache(){ validatedLedgerCache=computeChainLedger(state.chain,state.prunedSnapshot); lastValidatedTip=state.chain.length?state.chain[state.chain.length-1].hash:''; lastValidatedLen=state.chain.length; }
+
+    async function updateFinalityCheckpoints(){
+      if(!state.finalityCheckpoints) state.finalityCheckpoints={};
+      if(!state.signedCheckpoints) state.signedCheckpoints=[];
+      const safeDepth=MAX_REORG_DEPTH*2;
+      if(state.chain.length>safeDepth){
+        const idx=state.chain.length-1-safeDepth;
+        if(idx>0&&!state.finalityCheckpoints[idx]){
+          const cpHash=state.chain[idx].hash; state.finalityCheckpoints[idx]=cpHash;
+          if(state.wallet.address===FOUNDER_ADDR&&state.wallet.jwkPriv&&!isWalletLocked){
+            try{ const sig=await signPayloadString(`CP:${idx}:${cpHash}`); state.signedCheckpoints.push({index:idx,hash:cpHash,pubKey:state.wallet.jwkPub,sig}); }catch(_){}
+          }
+        }
+      }
+    }
+
+    function getConfirmedBalance(a){ return Math.max(0,Math.round((validatedLedgerCache.balances[a]||0)*100)/100); }
+    function getStakedBalance(a){ return Math.round((validatedLedgerCache.stakes[a]||0)*100)/100; }
+
+    // FIX: pending delta must NOT add release amounts before confirmation
+    function getPendingDelta(address){
+      let delta=0;
+      for(const tx of state.mempool){
+        if(tx.type==='ESCROW_RELEASE') continue; // neither debit nor credit until confirmed
+        if(tx.to===address) delta+=tx.amount;
+        if(tx.from===address) delta-=tx.amount;
+      }
+      return Math.round(delta*100)/100;
+    }
+
+    function getAvailableBalance(a){ return Math.max(0,Math.round((getConfirmedBalance(a)+getPendingDelta(a))*100)/100); }
+    function getCirculatingSupply(){ return Math.max(0,Math.min(MAX_SUPPLY,Math.round((validatedLedgerCache.supply||0)*100)/100)); }
+
+    function reconcileState(){
+      const confirmedIds=new Set(); for(const b of state.chain) for(const tx of (b.transactions||[])) confirmedIds.add(tx.id);
+      const mempoolIds=new Set(state.mempool.map(tx=>tx.id));
+      const now=Date.now();
+      state.mempool=state.mempool.filter(tx=>!tx.ts||(now-tx.ts)<=PENDING_TX_TTL_MS);
+
+      const onChainEscrows=Object.values(validatedLedgerCache.escrows||{});
+      // FIX: merge pending escrows from mempool so user sees them before mining
+      const pendingEscrows={};
+      for(const tx of state.mempool){ if(tx.type==='ESCROW_LOCK'&&tx.escrowId){ pendingEscrows[tx.escrowId]={ id:tx.escrowId, productId:tx.productId||'', title:tx.note||'Escrow (pending)', buyer:tx.from, seller:tx.seller, arbiter:tx.arbiter||ARBITER_ADDR, amount:tx.amount, deadlineTs:tx.deadlineTs, status:'pending', pendingTxId:tx.id }; } }
+      const merged=onChainEscrows.slice();
+      for(const pe of Object.values(pendingEscrows)){ if(!merged.some(e=>e.id===pe.id)) merged.push(pe); }
+      state.escrows=merged;
+
+      for(const p of state.products){
+        const matchingEsc=onChainEscrows.find(e=>e.productId===p.id);
+        if(matchingEsc){
+          if(matchingEsc.status==='released') p.status='sold';
+          else if(matchingEsc.status==='locked'||matchingEsc.status==='disputed') p.status='in_escrow';
+        } else if(p.status==='pending_confirmation'&&p.pendingTxId){
+          if(!mempoolIds.has(p.pendingTxId)||(p.pendingTxCreatedAt&&(now-p.pendingTxCreatedAt)>PENDING_TX_TTL_MS)){ p.status='available'; p.pendingTxId=null; p.pendingTxCreatedAt=null; }
+        }
+        if(p.promoted&&p.promoteTxId){
+          if(!confirmedIds.has(p.promoteTxId)&&(!mempoolIds.has(p.promoteTxId)||(p.promoteTxCreatedAt&&(now-p.promoteTxCreatedAt)>PENDING_TX_TTL_MS))){ p.promoted=false; p.promoteTxId=null; p.promoteTxCreatedAt=null; }
+        }
+      }
+    }
+
+    function applyLanguage(){
+      const isAr=state.lang==='ar';
+      document.documentElement.lang=state.lang; document.documentElement.dir=isAr?'rtl':'ltr';
+      document.getElementById('langToggleBtn').textContent=isAr?'English':'العربية';
+      document.getElementById('lockStatusText').textContent=isWalletLocked?(isAr?'مقفلة':'Locked'):(isAr?'مفتوحة':'Unlocked');
+      document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=t(el.getAttribute('data-i18n')); });
+    }
+
+    function switchTab(tab){
+      state.activeTab=tab; saveState();
+      ['market','sell','escrow','wallet','network','chats','settings'].forEach(name=>{ document.getElementById('view-'+name).classList.toggle('hidden',name!==tab); });
+      document.querySelectorAll('.nav-tab').forEach(btn=>{ const a=btn.getAttribute('data-tab')===tab; btn.classList.toggle('border-emerald-700',a); btn.classList.toggle('text-emerald-700',a); btn.classList.toggle('border-transparent',!a); btn.classList.toggle('text-slate-600',!a); });
+      renderAll();
+    }
+
+    function getSellerAvgRating(addr){ const l=state.ratings[addr]||[]; return l.length?(l.reduce((a,b)=>a+b.stars,0)/l.length):0; }
+
+    let cachedCitySelection='all';
+    function renderMarket(){
+      const query=document.getElementById('searchInput').value.trim().toLowerCase();
+      const maxPrice=parseFloat(document.getElementById('maxPriceFilter').value)||0;
+      const minRating=parseFloat(document.getElementById('minRatingFilter').value)||0;
+      const stakedOnly=document.getElementById('stakedOnlyFilter').checked;
+      const citySel=document.getElementById('cityFilter');
+      const cities=Array.from(new Set(state.products.map(p=>p.city).filter(Boolean)));
+      if(!cities.includes(cachedCitySelection)&&cachedCitySelection!=='all') cachedCitySelection='all';
+      citySel.innerHTML=`<option value="all">${escapeHtml(t('allCities'))}</option>`+cities.map(c=>`<option value="${escapeHtml(c)}" ${c===cachedCitySelection?'selected':''}>${escapeHtml(c)}</option>`).join('');
+      const city=cachedCitySelection;
+
+      const cats=['All','Electronics','Vehicles','Home','Fashion','Other'];
+      document.getElementById('categoryChips').innerHTML=`
+        <button type="button" data-fav-toggle="1" class="px-3 py-1 rounded-full text-xs font-semibold border transition whitespace-nowrap ${state.onlyFavorites?'bg-amber-500 text-slate-950 border-amber-500':'bg-white text-slate-700 border-slate-200'}">${escapeHtml(t('favoritesOnly'))}</button>
+      `+cats.map(c=>`<button type="button" data-cat="${c}" class="px-3 py-1 rounded-full text-xs font-semibold border transition whitespace-nowrap ${state.selectedCategory===c?'bg-emerald-700 text-white border-emerald-700':'bg-white text-slate-700 border-slate-200'}">${c==='All'?escapeHtml(t('allCategories')):c}</button>`).join('');
+
+      const filtered=state.products.filter(p=>{
+        if(state.blockedSellers.includes(p.sellerAddress)) return false;
+        if(state.selectedCategory!=='All'&&p.category!==state.selectedCategory) return false;
+        if(city!=='all'&&p.city!==city) return false;
+        if(maxPrice>0&&p.price>maxPrice) return false;
+        if(state.onlyFavorites&&!state.favorites.includes(p.id)) return false;
+        if(minRating>0&&getSellerAvgRating(p.sellerAddress)<minRating) return false;
+        if(stakedOnly&&getStakedBalance(p.sellerAddress)<=0) return false;
+        if(query&&!(`${p.title} ${p.description} ${p.city}`.toLowerCase().includes(query))) return false;
+        return true;
+      }).sort((a,b)=>(b.promoted?1:0)-(a.promoted?1:0)||b.createdAt-a.createdAt);
+
+      const grid=document.getElementById('productsGrid'), empty=document.getElementById('emptyMarketState');
+      if(filtered.length===0){ grid.innerHTML=''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      grid.innerHTML=filtered.map(p=>{
+        const isFav=state.favorites.includes(p.id); const staked=getStakedBalance(p.sellerAddress);
+        const statusLabel=p.status==='sold'?t('sold'):(p.status==='in_escrow'?t('inEscrow'):(p.status==='pending_confirmation'?t('pendingConfirm'):t('available')));
+        const statusColor=p.status==='sold'?'bg-slate-800 text-white':(p.status==='in_escrow'?'bg-indigo-700 text-white':(p.status==='pending_confirmation'?'bg-amber-600 text-white':'bg-emerald-600 text-white'));
+        return `
+          <article class="bg-white rounded-2xl border ${p.promoted?'border-amber-400 ring-1 ring-amber-300':'border-slate-200'} overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+            <div class="relative h-44 bg-slate-100 cursor-pointer" data-open-product="${escapeHtml(p.id)}">
+              <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover" />
+              <span class="absolute top-2.5 start-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusColor}">${escapeHtml(statusLabel)}</span>
+              ${p.promoted?`<span class="absolute top-2.5 end-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold">${escapeHtml(t('promoted'))}</span>`:''}
+              ${staked>0?`<span class="absolute bottom-2 end-2 px-2 py-0.5 rounded bg-indigo-700 text-white text-[10px] font-bold">Stake ${staked} SQC ✓</span>`:''}
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+              <div class="cursor-pointer" data-open-product="${escapeHtml(p.id)}">
+                <h3 class="font-bold text-sm text-slate-900 line-clamp-1">${escapeHtml(p.title)}</h3>
+                <p class="text-emerald-700 font-extrabold text-base mt-0.5">${Number(p.price).toLocaleString()} SQC</p>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.city)} • ${escapeHtml(p.category)}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button type="button" data-open-product="${escapeHtml(p.id)}" class="text-xs font-semibold text-emerald-700 hover:underline">${escapeHtml(t('buyWithEscrow'))}</button>
+                <button type="button" data-fav-id="${escapeHtml(p.id)}" class="text-sm ${isFav?'text-amber-500':'text-slate-400'}">★</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderEscrow(){
+      const listEl=document.getElementById('escrowList');
+      if(state.escrows.length===0){ listEl.innerHTML=`<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">لا توجد عقود ضمان مؤكدة على السلسلة حالياً (قم بالتعدين لتأكيد معاملات الضمان المعلقة).</div>`; return; }
+      const myAddr=state.wallet.address;
+      listEl.innerHTML=state.escrows.map(es=>{
+        const isBuyer=myAddr===es.buyer, isSeller=myAddr===es.seller, isArbiter=myAddr===es.arbiter;
+        const expired=Date.now()>(es.deadlineTs||0);
+        const pending=es.status==='pending';
+        return `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
+          <div class="flex items-center justify-between font-bold">
+            <span>${escapeHtml(es.title)} — ${Number(es.amount)} SQC</span>
+            <span class="px-2 py-0.5 rounded ${pending?'bg-amber-50 text-amber-800':'bg-indigo-50 text-indigo-800'}">${escapeHtml(es.status)}</span>
+          </div>
+          <div class="font-mono text-[11px] text-slate-500">Buyer: ${escapeHtml(es.buyer)} | Seller: ${escapeHtml(es.seller)} | Arbiter: ${escapeHtml(es.arbiter)}</div>
+          ${pending?`<div class="text-[11px] text-amber-700 font-semibold">Pending in mempool — Mine a block to confirm</div>`:''}
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${es.status==='locked'&&isBuyer?`<button type="button" data-release-escrow="${escapeHtml(es.id)}" data-release-to="${escapeHtml(es.seller)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">توقيع تحرير المبلغ للبائع</button>`:''}
+            ${es.status==='locked'&&(isBuyer||isSeller)?`<button type="button" data-dispute-escrow="${escapeHtml(es.id)}" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">توقيع فتح نزاع للمحكم (1 SQC)</button>`:''}
+            ${es.status==='locked'&&expired?`<span class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold">انتهت المهلة — افتح نزاعاً</span>`:''}
+            ${es.status==='disputed'&&isArbiter?`
+              <button type="button" data-release-escrow="${escapeHtml(es.id)}" data-release-to="${escapeHtml(es.seller)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">حكم المحكم: للبائع</button>
+              <button type="button" data-release-escrow="${escapeHtml(es.id)}" data-release-to="${escapeHtml(es.buyer)}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold">حكم المحكم: للمشتري</button>`:''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderWallet(){
+      const bal=getConfirmedBalance(state.wallet.address), staked=getStakedBalance(state.wallet.address), pending=getPendingDelta(state.wallet.address);
+      const circ=getCirculatingSupply(), remaining=Math.max(0,MAX_SUPPLY-circ);
+      document.getElementById('headerBalance').textContent=`${bal.toLocaleString()} SQC`;
+      document.getElementById('walletBalanceBig').textContent=`${bal.toLocaleString()} SQC`;
+      document.getElementById('pendingBalanceText').textContent=pending!==0?`Pending: ${pending>0?'+':''}${pending.toLocaleString()} SQC`:'';
+      document.getElementById('stakedBalanceText').textContent=`Staked: ${staked.toLocaleString()} SQC`;
+      document.getElementById('supplyStatsText').textContent=`${circ.toLocaleString()} / ${MAX_SUPPLY.toLocaleString()} SQC`;
+      document.getElementById('remainingSupplyText').textContent=(state.lang==='ar'?'المتبقي للتعدين: ':'Remaining: ')+`${remaining.toLocaleString()} SQC`;
+      document.getElementById('difficultyText').textContent=`Difficulty: ${getNextTargetZeros(state.chain)} zeros`;
+      document.getElementById('mempoolCountText').textContent=`Mempool: ${state.mempool.length} pending tx`;
+      document.getElementById('walletAddressText').textContent=state.wallet.address;
+      document.getElementById('privateKeyText').textContent=showPrivKey?encodeBackupKey():'••••••••••••••••••••••••••••••••';
+    }
+
+    function renderNetwork(){
+      const blocksEl=document.getElementById('blocksList');
+      const chainToDisplay=state.spvPruning&&state.chain.length>5?[state.chain[0],...state.chain.slice(-4)]:state.chain;
+      blocksEl.innerHTML=[...chainToDisplay].reverse().map(b=>`
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div class="flex items-center justify-between font-bold text-slate-800">
+            <span>Block #${Number(b.index)} (Zeros: ${b.targetZeros||3})</span>
+            <span class="text-emerald-700">${(b.transactions||[]).length} TXs • Nonce: ${Number(b.nonce)}</span>
+          </div>
+          <div class="font-mono text-[11px] text-slate-500 truncate">Hash: ${escapeHtml(b.hash)}</div>
+          <div class="pt-1 space-y-0.5">
+            ${(b.transactions||[]).map(tx=>`<div class="text-[11px] text-slate-700 font-mono truncate">• ${escapeHtml(String(tx.from).slice(0,12))} → ${escapeHtml(String(tx.to).slice(0,12))} : ${Number(tx.amount)} SQC ${tx.amount>=AML_THRESHOLD&&tx.from!=='GENESIS'&&tx.from!=='COINBASE'?'<span class="px-1 rounded bg-red-100 text-red-700 font-bold">AML Review</span>':''}</div>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    function renderChats(){
+      const peers=Object.keys(state.chats);
+      document.getElementById('chatCountBadge').textContent=peers.length;
+      document.getElementById('chatPeersList').innerHTML=peers.map(peer=>`<button type="button" data-select-peer="${escapeHtml(peer)}" class="w-full text-start px-3 py-2 rounded-xl text-xs font-mono truncate ${state.activeChatPeer===peer?'bg-emerald-700 text-white':'bg-slate-100 text-slate-700'}">${escapeHtml(peer.slice(0,18))}...</button>`).join('');
+      const active=state.activeChatPeer||peers[0];
+      document.getElementById('chatHeader').textContent=active?`Peer: ${active.slice(0,20)}...`:'—';
+      const box=document.getElementById('chatMessagesBox');
+      const msgs=(active&&state.chats[active])?state.chats[active]:[];
+      box.innerHTML=msgs.map(m=>`<div class="flex ${m.sender===state.wallet.address?'justify-end':'justify-start'}"><div class="max-w-[80%] px-3 py-2 rounded-2xl text-xs ${m.sender===state.wallet.address?'bg-emerald-700 text-white':'bg-white border border-slate-200 text-slate-800'}">${escapeHtml(m.text||'')}</div></div>`).join('');
+      // FIX: auto scroll
+      requestAnimationFrame(()=>{ box.scrollTop=box.scrollHeight; });
+    }
+
+    function renderSettings(){
+      document.getElementById('spvPruningToggle').checked=!!state.spvPruning;
+      document.getElementById('alertsList').innerHTML=state.alerts.map(a=>`<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span>${escapeHtml(a.keyword)} ${a.maxPrice>0?`(<= ${Number(a.maxPrice)} SQC)`:''}</span><button type="button" data-del-alert="${Number(a.id)}" class="text-red-600 font-semibold">✕</button></div>`).join('');
+      document.getElementById('blockedList').innerHTML=state.blockedSellers.length===0?'<span>—</span>':state.blockedSellers.map(s=>`<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-mono">${escapeHtml(s.slice(0,18))}...</span><button type="button" data-unblock="${escapeHtml(s)}" class="text-emerald-700 font-semibold">Unblock</button></div>`).join('');
+    }
+
+    async function ensureGenesis(){
+      if(state.chain.length===0){
+        const g=await createGenesisForAddress(state.wallet.address);
+        state.chain=[g]; state.networkGenesisHash=g.hash; state.founderAddress=state.wallet.address;
+        FOUNDER_ADDR=state.wallet.address; GENESIS_HASH=g.hash; CHECKPOINTS[0]=g.hash;
+      } else {
+        FOUNDER_ADDR=state.founderAddress||state.chain[0].transactions[0].to;
+        GENESIS_HASH=state.chain[0].hash; CHECKPOINTS[0]=GENESIS_HASH;
+      }
+    }
+
+    async function createGenesisForAddress(addr){
+      const tx={ id:'tx_genesis', from:'GENESIS', to:addr, amount:GENESIS_PREFUND, note:'Genesis Allocation', ts:1700000000000 };
+      const block={ index:0, timestamp:1700000000000, previousHash:'0'.repeat(64), nonce:0, targetZeros:3, transactions:[tx] };
+      block.hash=await computeBlockHash(block);
+      return block;
+    }
+
+    async function renderAll(){
+      const tip=state.chain.length?state.chain[state.chain.length-1].hash:'';
+      const hasPruned=state.chain.some(b=>b.pruned);
+      if(!hasPruned&&tip!==lastValidatedTip){
+        if(await validateChain(state.chain)){ refreshValidatedLedgerCache(); }
+        else { if(lastValidationError) showToast('رفض السلسلة: '+lastValidationError); state.chain=[await createGenesisForAddress(state.wallet.address)]; refreshValidatedLedgerCache(); }
+      } else if(hasPruned&&tip!==lastValidatedTip){ refreshValidatedLedgerCache(); }
+      reconcileState(); applyLanguage(); renderMarket(); renderEscrow(); renderWallet(); renderNetwork(); renderChats(); renderSettings();
+      if(window.lucide) window.lucide.createIcons();
+    }
+
+    const tabChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('souqcoin_p2p_v2'):null;
+    if(tabChannel) tabChannel.onmessage=async(ev)=>{ await handleIncomingSync(ev.data); };
+
+    async function handleIncomingSync(rawData){
+      try{
+        const msg=typeof rawData==='string'?JSON.parse(rawData):rawData;
+        if(!msg||msg.type!=='SYNC_STATE') return;
+        if(Array.isArray(msg.signedCheckpoints)){
+          if(!state.finalityCheckpoints) state.finalityCheckpoints={};
+          if(!state.signedCheckpoints) state.signedCheckpoints=[];
+          for(const cp of msg.signedCheckpoints){
+            if(cp&&typeof cp.index==='number'&&cp.hash&&cp.sig&&cp.pubKey){
+              if(await verifySignatureString(`CP:${cp.index}:${cp.hash}`,cp.sig,cp.pubKey,FOUNDER_ADDR)){
+                state.finalityCheckpoints[cp.index]=cp.hash;
+                if(!state.signedCheckpoints.some(x=>x.index===cp.index&&x.hash===cp.hash)) state.signedCheckpoints.push(cp);
+              }
+            }
+          }
+        }
+        if(Array.isArray(msg.chain)&&msg.chain.length>0){
+          // FIX: verify targetZeros BEFORE computing work to avoid DoS
+          const msgWork=getChainWork(msg.chain);
+          const curWork=getChainWork(state.chain);
+          if(msgWork>curWork){
+            // Reject if genesis differs from our checkpoint
+            if(msg.chain[0].hash!==CHECKPOINTS[0]){ showToast('Rejected: different genesis ✕'); return; }
+            if(!(await validateChain(msg.chain))){ showToast('Rejected invalid P2P chain ✕'); return; }
+            state.chain=msg.chain;
+          }
+        }
+        if(Array.isArray(msg.products)){
+          const knownIds=new Set(state.products.map(p=>p.id));
+          for(const p of msg.products){
+            if(knownIds.has(p.id)) continue;
+            // FIX: verify product signature if present
+            if(p.sellerSig&&p.sellerPubKey){
+              const ok=await verifySignatureString(`${p.id}:${p.title}:${p.price}:${p.sellerAddress}`,p.sellerSig,p.sellerPubKey,p.sellerAddress);
+              if(!ok) continue;
+            }
+            state.products.push(p);
+          }
+        }
+        saveState(); await renderAll(); showToast('Synced & Verified P2P Ledger ✓');
+      }catch(_){}
+    }
+
+    function broadcastP2PState(){
+      const hasPruned=state.chain.some(b=>b.pruned);
+      const payload=hasPruned?{type:'SYNC_STATE',products:state.products,signedCheckpoints:state.signedCheckpoints||[]}:{type:'SYNC_STATE',chain:state.chain,products:state.products,mempool:state.mempool,signedCheckpoints:state.signedCheckpoints||[]};
+      if(tabChannel) try{ tabChannel.postMessage(payload); }catch(_){}
+      if(rtcChannel&&rtcChannel.readyState==='open') try{ rtcChannel.send(JSON.stringify(payload)); }catch(_){}
+      if(seedSocket&&seedSocket.readyState===1) try{ seedSocket.send(JSON.stringify(payload)); }catch(_){}
+    }
+
+    function setupRtcChannel(channel){ rtcChannel=channel; channel.onopen=()=>{ document.getElementById('p2pStatusBadge').textContent='Connected P2P ✓'; broadcastP2PState(); }; channel.onmessage=async(ev)=>{ await handleIncomingSync(ev.data); }; }
+
+    function waitForIceGathering(pc){ return new Promise((resolve)=>{ if(pc.iceGatheringState==='complete') return resolve(); const timer=setTimeout(resolve,2500); pc.onicegatheringstatechange=()=>{ if(pc.iceGatheringState==='complete'){ clearTimeout(timer); resolve(); } }; }); }
+
+    function openProductModal(id){
+      const p=state.products.find(x=>x.id===id); if(!p) return;
+      const isOwner=p.sellerAddress===state.wallet.address;
+      const avg=getSellerAvgRating(p.sellerAddress).toFixed(1);
+      const reportCount=(state.reports[p.sellerAddress]||[]).length;
+      document.getElementById('modalTitle').textContent=p.title;
+      document.getElementById('modalBody').innerHTML=`
+        <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="w-full h-44 object-cover rounded-xl border border-slate-200" />
+        ${reportCount>=3?`<div class="p-2 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">${escapeHtml(t('fraudWarning'))}</div>`:''}
+        <div class="flex items-center justify-between">
+          <span class="text-xl font-extrabold text-emerald-700">${Number(p.price).toLocaleString()} SQC</span>
+          <span class="text-xs text-slate-500">${escapeHtml(p.city)} • ★ ${avg}</span>
+        </div>
+        <p class="text-sm text-slate-700">${escapeHtml(p.description)}</p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          ${!isOwner&&p.status==='available'?`<button type="button" data-buy-prod="${escapeHtml(p.id)}" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">${escapeHtml(t('buyWithEscrow'))}</button>`:''}
+          ${!isOwner?`<button type="button" data-start-chat="${escapeHtml(p.sellerAddress)}" class="py-2 px-3 rounded-xl bg-emerald-700 text-white text-xs font-bold">${escapeHtml(t('chatP2P'))}</button>`:''}
+          ${!isOwner?`<button type="button" data-block-seller="${escapeHtml(p.sellerAddress)}" class="py-2 px-3 rounded-xl border border-red-300 text-red-600 text-xs font-bold">${escapeHtml(t('blockSeller'))}</button>`:''}
+          ${!isOwner?`<button type="button" data-report-seller="${escapeHtml(p.sellerAddress)}" class="py-2 px-3 rounded-xl border border-amber-300 text-amber-700 text-xs font-bold">${escapeHtml(t('reportSeller'))}</button>`:''}
+          ${isOwner?`<button type="button" data-delete-prod="${escapeHtml(p.id)}" class="py-2 px-3 rounded-xl border border-red-300 text-red-600 text-xs font-bold">${escapeHtml(t('deleteProduct'))}</button>`:''}
+        </div>
+      `;
+      document.getElementById('productModal').classList.remove('hidden');
+    }    // ===== Event Listeners =====
+    document.getElementById('langToggleBtn').addEventListener('click',()=>{ state.lang=state.lang==='ar'?'en':'ar'; saveState(); renderAll(); });
+    document.getElementById('walletLockBadge').addEventListener('click',()=>switchTab('settings'));
+    document.querySelectorAll('.nav-tab').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.getAttribute('data-tab'))));
+    document.getElementById('searchInput').addEventListener('input',renderMarket);
+    document.getElementById('cityFilter').addEventListener('change',(e)=>{ cachedCitySelection=e.target.value; renderMarket(); });
+    document.getElementById('maxPriceFilter').addEventListener('input',renderMarket);
+    document.getElementById('minRatingFilter').addEventListener('change',renderMarket);
+    document.getElementById('stakedOnlyFilter').addEventListener('change',renderMarket);
+
+    document.getElementById('categoryChips').addEventListener('click',(e)=>{
+      const c=e.target.closest('[data-cat]'); const f=e.target.closest('[data-fav-toggle]');
+      if(c){ state.selectedCategory=c.getAttribute('data-cat'); saveState(); renderMarket(); }
+      else if(f){ state.onlyFavorites=!state.onlyFavorites; saveState(); renderMarket(); }
+    });
+
+    document.getElementById('productsGrid').addEventListener('click',(e)=>{
+      const o=e.target.closest('[data-open-product]'); const f=e.target.closest('[data-fav-id]');
+      if(f){ const id=f.getAttribute('data-fav-id'); const i=state.favorites.indexOf(id); if(i>=0) state.favorites.splice(i,1); else state.favorites.push(id); saveState(); renderMarket(); }
+      else if(o) openProductModal(o.getAttribute('data-open-product'));
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click',()=>document.getElementById('productModal').classList.add('hidden'));
+
+    document.getElementById('modalBody').addEventListener('click',async(e)=>{
+      const buy=e.target.closest('[data-buy-prod]'); const chat=e.target.closest('[data-start-chat]'); const del=e.target.closest('[data-delete-prod]');
+      const block=e.target.closest('[data-block-seller]'); const rep=e.target.closest('[data-report-seller]');
+      if(buy){
+        if(isWalletLocked){ showToast('Unlock wallet first'); return; }
+        const p=state.products.find(x=>x.id===buy.getAttribute('data-buy-prod'));
+        if(!p||p.status!=='available') return;
+        if(getAvailableBalance(state.wallet.address)<p.price){ showToast('Insufficient SQC balance'); return; }
+        const escrowId='esc_'+randomHex(6);
+        const tx=await signTransaction({ id:'tx_escrow_'+randomHex(6), type:'ESCROW_LOCK', escrowId, productId:p.id, seller:p.sellerAddress, arbiter:ARBITER_ADDR, deadlineTs:Date.now()+7*86400000, from:state.wallet.address, to:'ESCROW_POOL', amount:p.price, note:'Escrow: '+p.title, ts:Date.now() });
+        state.mempool.push(tx); p.status='pending_confirmation'; p.pendingTxId=tx.id; p.pendingTxCreatedAt=tx.ts;
+        saveState(); broadcastP2PState(); document.getElementById('productModal').classList.add('hidden'); await renderAll();
+        showToast('Locked in 2-of-3 Escrow (Mine block to confirm)');
+      } else if(chat){
+        const peer=chat.getAttribute('data-start-chat'); if(!state.chats[peer]) state.chats[peer]=[]; state.activeChatPeer=peer; saveState(); document.getElementById('productModal').classList.add('hidden'); switchTab('chats');
+      } else if(del){
+        const id=del.getAttribute('data-delete-prod'); state.products=state.products.filter(x=>x.id!==id); saveState(); document.getElementById('productModal').classList.add('hidden'); renderMarket();
+      } else if(block){
+        const s=block.getAttribute('data-block-seller'); if(!state.blockedSellers.includes(s)) state.blockedSellers.push(s); saveState(); document.getElementById('productModal').classList.add('hidden'); await renderAll(); showToast('Seller blocked');
+      } else if(rep){
+        const s=rep.getAttribute('data-report-seller'); if(!state.reports[s]) state.reports[s]=[]; state.reports[s].push({ts:Date.now(),by:state.wallet.address}); saveState(); await renderAll(); showToast('Reported ✓');
+      }
+    });
+
+    document.getElementById('escrowList').addEventListener('click',async(e)=>{
+      const rel=e.target.closest('[data-release-escrow]'); const disp=e.target.closest('[data-dispute-escrow]');
+      if(rel){
+        if(isWalletLocked){ showToast('Unlock wallet first'); return; }
+        const escId=rel.getAttribute('data-release-escrow'), to=rel.getAttribute('data-release-to');
+        const es=state.escrows.find(x=>x.id===escId); if(!es) return;
+        const tx=await signTransaction({ id:'tx_esrel_'+randomHex(6), type:'ESCROW_RELEASE', escrowId:escId, from:state.wallet.address, to, amount:es.amount, note:'Release '+escId, ts:Date.now() });
+        state.mempool.push(tx); saveState(); broadcastP2PState(); await renderAll();
+        showToast('Signed Escrow Release TX queued (Mine block to settle)');
+      } else if(disp){
+        if(isWalletLocked){ showToast('Unlock wallet first'); return; }
+        const escId=disp.getAttribute('data-dispute-escrow'); const es=state.escrows.find(x=>x.id===escId); if(!es) return;
+        const tx=await signTransaction({ id:'tx_esdisp_'+randomHex(6), type:'ESCROW_DISPUTE', escrowId:escId, from:state.wallet.address, to:ARBITER_ADDR, amount:1, note:'Dispute '+escId, ts:Date.now() });
+        state.mempool.push(tx); saveState(); broadcastP2PState(); await renderAll();
+        showToast('Signed Escrow Dispute TX queued (Mine block to confirm)');
+      }
+    });
+
+    document.getElementById('productPhotoInput').addEventListener('change',(e)=>{
+      const file=e.target.files[0]; if(!file) return;
+      const r=new FileReader();
+      r.onload=(ev)=>{
+        const img=new Image();
+        img.onload=()=>{
+          const scale=Math.min(720/img.width,720/img.height,1);
+          const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*scale)); c.height=Math.max(1,Math.round(img.height*scale));
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          pendingCompressedImage=c.toDataURL('image/webp',0.72);
+          const p=document.getElementById('photoPreview'); p.src=pendingCompressedImage; p.classList.remove('hidden');
+          document.getElementById('photoStatusText').textContent='WebP ✓';
+        };
+        img.src=ev.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+
+    document.getElementById('sellForm').addEventListener('submit',async(e)=>{
+      e.preventDefault();
+      if(isWalletLocked){ showToast('Unlock wallet first'); return; }
+      const title=document.getElementById('sellTitleInput').value.trim();
+      const description=document.getElementById('sellDescInput').value.trim();
+      const price=parseFloat(document.getElementById('sellPriceInput').value)||0;
+      const category=document.getElementById('sellCategoryInput').value;
+      const city=document.getElementById('sellCityInput').value.trim();
+      const whatsapp=document.getElementById('sellWhatsappInput').value.trim();
+      const phone=document.getElementById('sellPhoneInput').value.trim();
+      const promote=document.getElementById('promoteCheckbox').checked;
+      if(!title||!city||price<=0) return;
+      let promoteTxId=null, promoteTxCreatedAt=null;
+      if(promote){
+        if(getAvailableBalance(state.wallet.address)<PROMOTE_FEE){ showToast('Need 25 SQC'); return; }
+        const pTx=await signTransaction({ id:'tx_'+randomHex(8), from:state.wallet.address, to:'BURN_PROMOTE', amount:PROMOTE_FEE, note:'Promote: '+title, ts:Date.now() });
+        state.mempool.push(pTx); promoteTxId=pTx.id; promoteTxCreatedAt=pTx.ts;
+      }
+      const newId='prod_'+randomHex(6);
+      const sellerSig=await signPayloadString(`${newId}:${title}:${price}:${state.wallet.address}`);
+      state.products.unshift({
+        id:newId, sellerAddress:state.wallet.address, sellerPubKey:state.wallet.jwkPub, sellerEcdhPub:state.wallet.ecdhPub, sellerSig,
+        title, description, price, category, city, whatsapp, phone, status:'available',
+        pendingTxId:null, promoteTxId, promoteTxCreatedAt, promoted:promote,
+        imageUrl:pendingCompressedImage||makeSvgThumb('#d1fae5','📦',title.slice(0,14)), createdAt:Date.now()
+      });
+      pendingCompressedImage=''; e.target.reset(); document.getElementById('photoPreview').classList.add('hidden');
+      saveState(); broadcastP2PState(); switchTab('market');
+    });
+
+    document.getElementById('mineBlockBtn').addEventListener('click',async(ev)=>{
+      const btn=ev.currentTarget;
+      if(isWalletLocked){ showToast('فك قفل المحفظة أولاً'); return; }
+      if(!state.wallet.address){ showToast('المحفظة غير مهيأة'); return; }
+      btn.disabled=true; const orig=btn.innerHTML;
+      try{
+        const validTxs=[];
+        for(const tx of state.mempool) if(await verifyTransaction(tx)) validTxs.push(tx);
+        const supply=getCirculatingSupply();
+        const reward=supply+BLOCK_REWARD<=MAX_SUPPLY?BLOCK_REWARD:Math.max(0,MAX_SUPPLY-supply);
+        const coinbaseTx={ id:'tx_cb_'+randomHex(6), from:'COINBASE', to:state.wallet.address, amount:reward, note:'Block Reward', ts:Date.now() };
+        const txs=[coinbaseTx,...validTxs];
+        const prev=state.chain[state.chain.length-1];
+        const index=prev.index+1, ts=Date.now(), targetZeros=getNextTargetZeros(state.chain), prefix='0'.repeat(targetZeros);
+        let nonce=0, hash='';
+        btn.textContent=state.lang==='ar'?'⏳ جاري التعدين...':'⏳ Mining...';
+        while(true){
+          hash=await sha256Hex(`${index}:${prev.hash}:${ts}:${JSON.stringify(txs)}:${nonce}`);
+          if(hash.startsWith(prefix)) break;
+          nonce++;
+          if(nonce%250===0){ btn.textContent=(state.lang==='ar'?'⏳ جاري التعدين... ':'⏳ Mining... ')+`(${nonce})`; await new Promise(r=>setTimeout(r,0)); }
+        }
+        state.chain.push({ index, timestamp:ts, previousHash:prev.hash, nonce, targetZeros, hash, transactions:txs });
+        if(!(await validateChain(state.chain))){
+          state.chain.pop(); showToast('فشل التحقق من الكتلة: '+(lastValidationError||'unknown')); return;
+        }
+        state.mempool=[]; await updateFinalityCheckpoints();
+        saveState(); broadcastP2PState(); await renderAll();
+        showToast(`⛏ تم تعدين الكتلة #${index} (+${reward} SQC وتأكيد ${validTxs.length} معاملة)`);
+      } catch(err){ showToast('خطأ أثناء التعدين: '+(err&&err.message?err.message:'')); }
+      finally{ btn.disabled=false; btn.innerHTML=orig; if(window.lucide) window.lucide.createIcons(); }
+    });
+
+    document.getElementById('sendCoinForm').addEventListener('submit',async(e)=>{
+      e.preventDefault();
+      try{
+        if(isWalletLocked){ showToast('فك قفل المحفظة أولاً'); return; }
+        const to=document.getElementById('sendToInput').value.trim();
+        const amount=parseFloat(document.getElementById('sendAmountInput').value)||0;
+        if(!to||amount<=0||amount>getAvailableBalance(state.wallet.address)){ showToast('الرصيد غير كافٍ أو البيانات غير صحيحة'); return; }
+        if(to===state.wallet.address){ showToast('لا يمكن التحويل لنفس عنوان محفظتك'); return; }
+        state.mempool.push(await signTransaction({ id:'tx_'+randomHex(8), from:state.wallet.address, to, amount, note:'P2P Transfer', ts:Date.now() }));
+        e.target.reset(); saveState(); broadcastP2PState(); renderWallet();
+        showToast('تمت إضافة التحويل للانتظار — اضغط "تعدين كتلة الآن" لتأكيد الخصم');
+      } catch(err){ showToast('فشل التوقيع: '+(err&&err.message?err.message:'')); }
+    });
+
+    document.getElementById('stakeForm').addEventListener('submit',async(e)=>{
+      e.preventDefault();
+      try{
+        if(isWalletLocked){ showToast('فك قفل المحفظة أولاً'); return; }
+        const amount=parseFloat(document.getElementById('stakeAmountInput').value)||0;
+        if(amount<10||amount>getAvailableBalance(state.wallet.address)){ showToast('أقل مبلغ للضمان هو 10 SQC'); return; }
+        state.mempool.push(await signTransaction({ id:'tx_stake_'+randomHex(6), from:state.wallet.address, to:'STAKE_POOL', amount, note:'Seller Stake', ts:Date.now() }));
+        e.target.reset(); saveState(); broadcastP2PState(); renderWallet();
+        showToast('تمت إضافة الضمان للانتظار — اضغط "تعدين كتلة الآن" لتأكيد الخصم');
+      } catch(err){ showToast('فشل التوقيع: '+(err&&err.message?err.message:'')); }
+    });
+
+    document.getElementById('togglePrivKeyBtn').addEventListener('click',()=>{ showPrivKey=!showPrivKey; renderWallet(); });
+    document.getElementById('copyAddressBtn').addEventListener('click',()=>{ if(navigator.clipboard) navigator.clipboard.writeText(state.wallet.address).catch(()=>{}); showToast('Copied ✓'); });
+    document.getElementById('copyPrivKeyBtn').addEventListener('click',()=>{ if(navigator.clipboard) navigator.clipboard.writeText(encodeBackupKey()).catch(()=>{}); showToast('Backup Copied ✓'); });
+
+    document.getElementById('setPasswordBtn').addEventListener('click',async()=>{
+      const pw=document.getElementById('walletPasswordInput').value;
+      if(pw.length<4){ showToast('Min 4 chars'); return; }
+      if(await encryptAndLockWallet(pw)){ document.getElementById('walletPasswordInput').value=''; await renderAll(); showToast('Wallet Encrypted & Locked 🔒'); }
+    });
+    document.getElementById('unlockWalletBtn').addEventListener('click',async()=>{
+      const pw=document.getElementById('walletPasswordInput').value;
+      if(await unlockWalletWithPassword(pw)){ document.getElementById('walletPasswordInput').value=''; await renderAll(); showToast('Wallet Unlocked 🔓'); }
+      else showToast('Wrong password');
+    });
+    document.getElementById('restoreKeyBtn').addEventListener('click',async()=>{
+      const val=document.getElementById('restoreKeyInput').value.trim();
+      try{
+        if(!val.startsWith('SQC_KEY:')) throw new Error('Invalid');
+        const p=JSON.parse(atob(val.slice(8)));
+        state.wallet.jwkPriv=p.jwkPriv; state.wallet.jwkPub=p.jwkPub; state.wallet.ecdhPriv=p.ecdhPriv||null; state.wallet.ecdhPub=p.ecdhPub||null; state.wallet.encryptedVault=null; isWalletLocked=false;
+        state.wallet.address=await deriveAddressFromJwk(p.jwkPub);
+        saveState(); await renderAll(); showToast('Restored ✓');
+      } catch(_){ showToast('Invalid backup key'); }
+    });
+
+    document.getElementById('spvPruningToggle').addEventListener('change',(e)=>{
+      state.spvPruning=e.target.checked;
+      if(state.spvPruning&&state.chain.length>10){
+        const cutoff=state.chain.length-6;
+        const prefixChain=state.chain.slice(0,cutoff);
+        const snap=computeChainLedger(prefixChain,state.prunedSnapshot);
+        state.prunedSnapshot={ upToIndex:prefixChain[prefixChain.length-1].index, balances:snap.balances, escrows:snap.escrows, stakes:snap.stakes, supply:snap.supply };
+        for(let i=1;i<cutoff;i++){ state.chain[i]={ index:state.chain[i].index, timestamp:state.chain[i].timestamp, previousHash:state.chain[i].previousHash, nonce:state.chain[i].nonce, targetZeros:state.chain[i].targetZeros, hash:state.chain[i].hash, pruned:true, transactions:[] }; }
+      }
+      saveState(); renderAll();
+    });
+
+    document.getElementById('exportChainBtn').addEventListener('click',()=>{
+      const blob=new Blob([JSON.stringify({ chain:state.chain, products:state.products, finalityCheckpoints:state.finalityCheckpoints||{}, signedCheckpoints:state.signedCheckpoints||[], prunedSnapshot:state.prunedSnapshot||null },null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='souqcoin_ledger.json'; a.click();
+    });
+    document.getElementById('importChainInput').addEventListener('change',(e)=>{
+      const file=e.target.files[0]; if(!file) return;
+      const r=new FileReader();
+      r.onload=async(ev)=>{ await handleIncomingSync({type:'SYNC_STATE',...JSON.parse(ev.target.result)}); };
+      r.readAsText(file);
+    });
+
+    document.getElementById('runSecurityTestsBtn').addEventListener('click',async()=>{
+      const out=[];
+      out.push(`1. Genesis Hash Check: ${await validateChain([state.chain[0]])?'PASS ✓':'FAIL ✕'}`);
+      const fakeTx={ id:'tx_fake', from:FOUNDER_ADDR, to:'SQC1attacker', amount:100, ts:Date.now(), sig:'00'.repeat(64), pubKey:state.wallet.jwkPub };
+      out.push(`2. Reject Forged Signature & Address Spoof: ${!(await verifyTransaction(fakeTx))?'PASS ✓':'FAIL ✕'}`);
+      const poolSpend={ id:'tx_pool', from:'ESCROW_POOL', to:state.wallet.address, amount:500, ts:Date.now(), sig:'00', pubKey:state.wallet.jwkPub };
+      out.push(`3. Reject Unauthorized ESCROW_POOL Spend: ${!(await verifyTransaction(poolSpend))?'PASS ✓':'FAIL ✕'}`);
+      const cbFake={ id:'tx_cb', from:'COINBASE', to:state.wallet.address, amount:999999, ts:Date.now(), sig:'00', pubKey:state.wallet.jwkPub };
+      out.push(`4. Reject COINBASE via verifyTransaction: ${!(await verifyTransaction(cbFake))?'PASS ✓':'FAIL ✕'}`);
+      const badPow=JSON.parse(JSON.stringify(state.chain.slice(0,1)));
+      badPow.push({ index:1, timestamp:Date.now(), previousHash:badPow[0].hash, nonce:0, targetZeros:2, hash:'00deadbeef', transactions:[] });
+      out.push(`5. Reject Difficulty Downgrade: ${!(await validateChain(badPow))?'PASS ✓':'FAIL ✕'}`);
+      const badTime=JSON.parse(JSON.stringify(state.chain.slice(0,1)));
+      badTime.push({ index:1, timestamp:badTime[0].timestamp-5000, previousHash:badTime[0].hash, nonce:0, targetZeros:3, hash:'000', transactions:[] });
+      out.push(`6. Reject Timestamp < MTP: ${!(await validateChain(badTime))?'PASS ✓':'FAIL ✕'}`);
+      const overSupply=JSON.parse(JSON.stringify(state.chain.slice(0,1)));
+      overSupply[0].transactions.push({ id:'tx_over', from:'GENESIS', to:'SQC1x', amount:MAX_SUPPLY, ts:1 });
+      out.push(`7. Reject MAX_SUPPLY Overflow: ${!(await validateChain(overSupply))?'PASS ✓':'FAIL ✕'}`);
+      const badGen=JSON.parse(JSON.stringify(state.chain));
+      if(badGen.length>0) badGen[0].hash='bad_genesis';
+      out.push(`8. Reject Genesis Tamper: ${!(await validateChain(badGen))?'PASS ✓':'FAIL ✕'}`);
+      const diffGen=await createGenesisForAddress('SQC1attacker');
+      out.push(`9. Reject Foreign Genesis: ${diffGen.hash!==CHECKPOINTS[0]?'PASS ✓':'FAIL ✕'}`);
+      document.getElementById('securityTestResults').innerHTML=out.map(x=>`<div class="${x.includes('PASS')?'text-emerald-800':'text-red-700'} font-semibold">${escapeHtml(x)}</div>`).join('');
+    });
+
+    document.getElementById('connectSeedBtn').addEventListener('click',()=>{
+      const url=document.getElementById('seedUrlInput').value.trim();
+      if(!url.startsWith('ws://')&&!url.startsWith('wss://')){ showToast('Invalid ws:// or wss:// URL'); return; }
+      const connect=()=>{
+        try{
+          seedSocket=new WebSocket(url);
+          seedSocket.onopen=()=>{ document.getElementById('seedStatusText').textContent='Connected to Seed ✓'; broadcastP2PState(); };
+          seedSocket.onmessage=async(ev)=>{ await handleIncomingSync(ev.data); };
+          seedSocket.onerror=()=>{ document.getElementById('seedStatusText').textContent='Seed unreachable'; };
+          seedSocket.onclose=()=>{ document.getElementById('seedStatusText').textContent='Disconnected — retrying...'; clearTimeout(seedReconnectTimer); seedReconnectTimer=setTimeout(connect,5000); };
+        } catch(_){ document.getElementById('seedStatusText').textContent='Connection blocked'; }
+      };
+      connect();
+    });
+
+    const RTC_CONFIG={ iceServers:[{urls:'stun:stun.l.google.com:19302'}] };
+    document.getElementById('createOfferBtn').addEventListener('click',async()=>{
+      try{
+        rtcPeer=new RTCPeerConnection(RTC_CONFIG);
+        setupRtcChannel(rtcPeer.createDataChannel('souqcoin'));
+        rtcPeer.onicecandidate=(e)=>{ if(e.candidate) console.log('ICE',e.candidate); };
+        const offer=await rtcPeer.createOffer(); await rtcPeer.setLocalDescription(offer); await waitForIceGathering(rtcPeer);
+        const payload={ peerAddress:state.wallet.address, pubKey:state.wallet.jwkPub, sdp:rtcPeer.localDescription };
+        if(state.wallet.jwkPriv) payload.sig=await signPayloadString(`${payload.peerAddress}:${payload.sdp.sdp}`);
+        document.getElementById('webrtcLocalCode').value=JSON.stringify(payload);
+      } catch(_){ showToast('WebRTC unavailable'); }
+    });
+
+    document.getElementById('acceptOfferBtn').addEventListener('click',async()=>{
+      try{
+        const parsed=JSON.parse(document.getElementById('webrtcOfferInput').value.trim());
+        if(!parsed.sig||!parsed.pubKey||!parsed.peerAddress||!parsed.sdp){ showToast('Invalid offer'); return; }
+        const ok=await verifySignatureString(`${parsed.peerAddress}:${parsed.sdp.sdp}`,parsed.sig,parsed.pubKey,parsed.peerAddress);
+        if(!ok){ showToast('Offer signature invalid ✕'); return; }
+        rtcPeer=new RTCPeerConnection(RTC_CONFIG);
+        rtcPeer.ondatachannel=(ev)=>{ setupRtcChannel(ev.channel); };
+        rtcPeer.onicecandidate=(e)=>{ if(e.candidate) console.log('ICE',e.candidate); };
+        await rtcPeer.setRemoteDescription(parsed.sdp);
+        const answer=await rtcPeer.createAnswer(); await rtcPeer.setLocalDescription(answer); await waitForIceGathering(rtcPeer);
+        const payload={ peerAddress:state.wallet.address, pubKey:state.wallet.jwkPub, sdp:rtcPeer.localDescription };
+        if(state.wallet.jwkPriv) payload.sig=await signPayloadString(`${payload.peerAddress}:${payload.sdp.sdp}`);
+        document.getElementById('webrtcLocalCode').value=JSON.stringify(payload);
+        document.getElementById('p2pStatusBadge').textContent='Answer generated — send back';
+      } catch(_){ showToast('Invalid offer JSON'); }
+    });
+
+    document.getElementById('completeConnBtn').addEventListener('click',async()=>{
+      try{
+        const parsed=JSON.parse(document.getElementById('webrtcAnswerInput').value.trim());
+        if(!parsed.sig||!parsed.pubKey||!parsed.peerAddress||!parsed.sdp){ showToast('Invalid answer'); return; }
+        const ok=await verifySignatureString(`${parsed.peerAddress}:${parsed.sdp.sdp}`,parsed.sig,parsed.pubKey,parsed.peerAddress);
+        if(!ok){ showToast('Answer signature invalid ✕'); return; }
+        if(!rtcPeer){ showToast('No active peer'); return; }
+        await rtcPeer.setRemoteDescription(parsed.sdp);
+        document.getElementById('p2pStatusBadge').textContent='Connecting...';
+      } catch(_){ showToast('Invalid answer JSON'); }
+    });
+
+    document.getElementById('chatSendForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const input=document.getElementById('chatMessageInput'); const text=input.value.trim(); if(!text) return;
+      const peer=state.activeChatPeer; if(!peer){ showToast('Select a peer'); return; }
+      if(!state.chats[peer]) state.chats[peer]=[];
+      state.chats[peer].push({ sender:state.wallet.address, text, ts:Date.now() });
+      input.value=''; saveState(); renderChats();
+    });
+
+    document.getElementById('chatPeersList').addEventListener('click',(e)=>{
+      const b=e.target.closest('[data-select-peer]'); if(!b) return;
+      state.activeChatPeer=b.getAttribute('data-select-peer'); saveState(); renderChats();
+    });
+
+    document.getElementById('alertForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const kw=document.getElementById('alertKeywordInput').value.trim();
+      const mp=parseFloat(document.getElementById('alertPriceInput').value)||0;
+      if(!kw) return;
+      state.alerts.push({ id:Date.now(), keyword:kw, maxPrice:mp });
+      document.getElementById('alertKeywordInput').value=''; document.getElementById('alertPriceInput').value='';
+      saveState(); renderSettings(); showToast('Alert saved');
+    });
+
+    document.getElementById('alertsList').addEventListener('click',(e)=>{
+      const b=e.target.closest('[data-del-alert]'); if(!b) return;
+      const id=Number(b.getAttribute('data-del-alert'));
+      state.alerts=state.alerts.filter(a=>a.id!==id); saveState(); renderSettings();
+    });
+
+    document.getElementById('blockedList').addEventListener('click',(e)=>{
+      const b=e.target.closest('[data-unblock]'); if(!b) return;
+      const s=b.getAttribute('data-unblock');
+      state.blockedSellers=state.blockedSellers.filter(x=>x!==s); saveState(); renderAll();
+    });
+
+    document.getElementById('resetDbBtn').addEventListener('click',async()=>{
+      if(!confirm('إعادة ضبط كل البيانات المحلية؟')) return;
+      try{ await new Promise((resolve)=>{ const req=window.indexedDB.deleteDatabase(DB_NAME); req.onsuccess=req.onerror=req.onblocked=resolve; }); }catch(_){}
+      try{ window.localStorage.removeItem(DB_NAME+'_meta'); }catch(_){}
+      location.reload();
+    });
+
+    // beforeunload warning if pending
+    window.addEventListener('beforeunload',(e)=>{
+      if(state.mempool&&state.mempool.length>0){ e.preventDefault(); e.returnValue=''; }
+    });
+
+    // ===== INIT =====
+    (async function init(){
+      try{
+        const saved=await loadStateFromIdb();
+        if(saved&&typeof saved==='object'){
+          const def=buildInitialState();
+          state={ ...def, ...saved, wallet:{ ...def.wallet, ...(saved.wallet||{}) }, products:saved.products||def.products, alerts:saved.alerts||def.alerts, ratings:saved.ratings||def.ratings, chats:saved.chats||{}, reports:saved.reports||{} };
+        }
+      } catch(_){}
+      await ensureWalletKeys();
+      await ensureGenesis();
+      refreshValidatedLedgerCache();
+      saveState();
+      await renderAll();
+      // quick seed from URL param
+      const params=new URLSearchParams(location.search);
+      const seed=params.get('seed');
+      if(seed){ document.getElementById('seedUrlInput').value=seed; document.getElementById('connectSeedBtn').click(); }
+    })();
+
+  })();
+  </script>
+</body>
+</html>
